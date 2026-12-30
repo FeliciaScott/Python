@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Baby Inventory, Safety & Finance Hub</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2b6cb0;
+      --primary-light: #ebf4ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      background: linear-gradient(135deg, #2b6cb0, #1e4e8c);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi .label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+    .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toolbar input, .toolbar select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .toolbar input[type="text"] { flex: 1; min-width: 180px; }
+
+    button.btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* Table */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:hover td { background: #fafcff; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .b-owned { background: var(--success-bg); color: var(--success); }
+    .b-needed { background: var(--danger-bg); color: var(--danger); }
+    .b-update { background: var(--warn-bg); color: var(--warn); }
+    .b-adj { background: var(--primary-light); color: var(--primary); margin-top: 4px; }
+    .b-good { background: var(--success-bg); color: var(--success); }
+    .b-soon { background: var(--warn-bg); color: var(--warn); }
+    .b-exp { background: var(--danger-bg); color: var(--danger); }
+
+    /* Milestones & Panels */
+    .hidden { display: none; }
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .panel h3 { margin-top: 0; font-size: 1.05rem; }
+    .checklist label { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 0.9rem; }
+    .checklist label:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); padding: 24px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { margin-top: 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>NestLedger</h1>
+    <p>Baby Health, Safety, Growth, Shelf-Life & Finance Tracker</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <button class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="exportCSV()">Export CSV</button>
+    <button class="btn" style="background:#fff; color:var(--primary);" onclick="openModal()">+ Add Item</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPI Summary -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Owned Items Value</div>
+      <div class="value" id="kpiOwned">$0.00</div>
+      <div class="sub" id="kpiOwnedCount">0 items had</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Still Needed Cost</div>
+      <div class="value" id="kpiNeeded" style="color:var(--danger);">$0.00</div>
+      <div class="sub" id="kpiNeededCount">0 items needed / update</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Monthly Recurring Burn</div>
+      <div class="value" id="kpiMonthly" style="color:var(--primary);">$0.00</div>
+      <div class="sub">Active ongoing expenses</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Lifetime Recurring Projection</div>
+      <div class="value" id="kpiLifetime">$0.00</div>
+      <div class="sub" id="kpiAlerts">0 shelf-life alerts</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('inventory', this)">Inventory & Costs</button>
+    <button class="tab-btn" onclick="switchTab('recurring', this)">Recurring Forecast</button>
+    <button class="tab-btn" onclick="switchTab('milestones', this)">Safety & Growth Checklist</button>
+  </div>
+
+  <!-- TAB 1: INVENTORY -->
+  <div id="tab-inventory">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search items or notes..." oninput="render()" />
+      <select id="catFilter" onchange="render()">
+        <option value="All">All Categories</option>
+        <option value="Health">Health</option>
+        <option value="Safety">Safety</option>
+        <option value="Growth">Growth</option>
+        <option value="Finance">Finance</option>
+      </select>
+      <select id="statusFilter" onchange="render()">
+        <option value="All">All Statuses</option>
+        <option value="Owned">Owned</option>
+        <option value="Needed">Needed</option>
+        <option value="Update Needed">Update Needed</option>
+      </select>
+      <select id="adjFilter" onchange="render()">
+        <option value="All">All Furniture/Gear</option>
+        <option value="Adjustable">Adjustable Only</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Item & Notes</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Cost</th>
+            <th>Recurring</th>
+            <th>Shelf Life / Expiration</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: RECURRING FORECAST -->
+  <div id="tab-recurring" class="hidden">
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Recurring Item</th>
+            <th>Category</th>
+            <th>Unit Cost</th>
+            <th>Frequency</th>
+            <th>Duration</th>
+            <th>Total Projected Cost</th>
+          </tr>
+        </thead>
+        <tbody id="recurringBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: MILESTONES & SAFETY CHECKLIST -->
+  <div id="tab-milestones" class="hidden">
+    <div class="panel-grid">
+      <div class="panel checklist">
+        <h3>Safety Checks (Home & Gear)</h3>
+        <label><input type="checkbox" /> Verify crib slats are ≤ 2⅜ inches apart and mattress is firm/flat.</label>
+        <label><input type="checkbox" /> Confirm rear-facing car seat expiration date and install angle.</label>
+        <label><input type="checkbox" /> Anchor dressers, bookshelves, and TVs to wall studs.</label>
+        <label><input type="checkbox" /> Set water heater thermostat to 120°F (49°C) or lower.</label>
+        <label><input type="checkbox" /> Test smoke and carbon monoxide detectors on every level.</label>
+      </div>
+      <div class="panel checklist">
+        <h3>Health & Emergency Readiness</h3>
+        <label><input type="checkbox" /> Pediatrician contact and after-hours nurse line saved.</label>
+        <label><input type="checkbox" /> Poison Control number (1-800-222-1222) saved.</label>
+        <label><input type="checkbox" /> Check expiration dates on infant fever reducers & saline drops.</label>
+        <label><input type="checkbox" /> Track vaccinations and well-child checkups (2, 4, 6, 9, 12 mo).</label>
+      </div>
+      <div class="panel checklist">
+        <h3>Finance & Planning</h3>
+        <label><input type="checkbox" /> Add baby to health insurance within 30 days of birth.</label>
+        <label><input type="checkbox" /> Update life insurance beneficiaries and create/update a will.</label>
+        <label><input type="checkbox" /> Obtain Social Security Number and certified birth certificates.</label>
+        <label><input type="checkbox" /> Automate monthly 529 education savings or HYSA transfer.</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Add Baby Item</h2>
+    <input type="hidden" id="editId" />
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Item Name *</label>
+        <input type="text" id="fName" required />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="fCategory">
+          <option value="Health">Health</option>
+          <option value="Safety">Safety</option>
+          <option value="Growth">Growth</option>
+          <option value="Finance">Finance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="fStatus">
+          <option value="Needed">Needed</option>
+          <option value="Owned">Owned</option>
+          <option value="Update Needed">Update Needed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cost ($)</label>
+        <input type="number" step="0.01" id="fCost" value="0" />
+      </div>
+      <div class="form-group">
+        <label>Purchase Date (for Shelf Life)</label>
+        <input type="date" id="fPurchaseDate" />
+      </div>
+      <div class="form-group">
+        <label>Shelf Life (Months)</label>
+        <input type="number" id="fShelfLife" value="0" />
+      </div>
+      <div class="form-group" style="justify-content:center;">
+        <label><input type="checkbox" id="fRecurring" onchange="toggleRecFields()" /> Recurring Expense?</label>
+      </div>
+      <div class="form-group rec-field hidden">
+        <label>Frequency (Every X Months)</label>
+        <input type="number" id="fFreq" value="1" min="1" />
+      </div>
+      <div class="form-group rec-field hidden">
+        <label>Duration (Total Months)</label>
+        <input type="number" id="fDuration" value="12" min="1" />
+      </div>
+      <div class="form-group full">
+        <label><input type="checkbox" id="fAdjustable" onchange="toggleAdjField()" /> Adjustable Furniture / Grow-With-Me Gear?</label>
+      </div>
+      <div class="form-group full hidden" id="adjNoteGroup">
+        <label>Adjustable Stages Note</label>
+        <input type="text" id="fAdjustNote" placeholder="e.g., Crib -> Toddler Bed -> Daybed" />
+      </div>
+      <div class="form-group full">
+        <label>Notes / Updates</label>
+        <textarea id="fNotes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let items = [];
+
+  async function fetchItems() {
+    const res = await fetch('/api/items');
+    items = await res.json();
+    render();
+  }
+
+  function formatMoney(n) {
+    return '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['inventory', 'recurring', 'milestones'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  function render() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = document.getElementById('catFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const adj = document.getElementById('adjFilter').value;
+
+    // KPIs
+    let ownedVal = 0, ownedCount = 0, neededVal = 0, neededCount = 0, monthlyBurn = 0, lifetimeRec = 0, alerts = 0;
+    items.forEach(i => {
+      if (i.status === 'Owned') { ownedVal += i.cost; ownedCount++; }
+      else { neededVal += i.cost; neededCount++; }
+      if (i.recurring && i.freq_months > 0) {
+        monthlyBurn += i.cost / i.freq_months;
+        lifetimeRec += i.total_projected_cost;
+      }
+      if (i.expiry_status === 'Expired' || i.expiry_status === 'Expiring Soon') alerts++;
+    });
+
+    document.getElementById('kpiOwned').textContent = formatMoney(ownedVal);
+    document.getElementById('kpiOwnedCount').textContent = `${ownedCount} items owned`;
+    document.getElementById('kpiNeeded').textContent = formatMoney(neededVal);
+    document.getElementById('kpiNeededCount').textContent = `${neededCount} items needed / update`;
+    document.getElementById('kpiMonthly').textContent = formatMoney(monthlyBurn);
+    document.getElementById('kpiLifetime').textContent = formatMoney(lifetimeRec);
+    document.getElementById('kpiAlerts').textContent = `${alerts} shelf-life alert(s)`;
+
+    // Filtered Inventory
+    const filtered = items.filter(i => {
+      if (cat !== 'All' && i.category !== cat) return false;
+      if (status !== 'All' && i.status !== status) return false;
+      if (adj === 'Adjustable' && !i.adjustable) return false;
+      if (q && !(i.name + ' ' + (i.notes || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('inventoryBody');
+    tbody.innerHTML = filtered.map(i => {
+      const sClass = i.status === 'Owned' ? 'b-owned' : (i.status === 'Needed' ? 'b-needed' : 'b-update');
+      const eClass = i.expiry_status === 'Good' ? 'b-good' : (i.expiry_status === 'Expiring Soon' ? 'b-soon' : (i.expiry_status === 'Expired' ? 'b-exp' : ''));
+      const recText = i.recurring ? `Every ${i.freq_months} mo for ${i.duration_months} mo<br><small style="color:var(--muted);">Total: ${formatMoney(i.total_projected_cost)}</small>` : 'One-time';
+      const shelfText = i.shelf_life_months > 0
+        ? `${i.shelf_life_months} mo` + (i.expiration_date ? `<br><small>Exp: ${i.expiration_date}</small> <span class="badge ${eClass}">${i.expiry_status}</span>` : '<br><small style="color:var(--muted);">Set purchase date</small>')
+        : '—';
+      const adjBadge = i.adjustable ? `<br><span class="badge b-adj">Adjustable: ${i.adjust_note || 'Yes'}</span>` : '';
+
+      return `
+        <tr>
+          <td><strong>${i.name}</strong>${adjBadge}<br><small style="color:var(--muted);">${i.notes || ''}</small></td>
+          <td>${i.category}</td>
+          <td><span class="badge ${sClass}">${i.status}</span></td>
+          <td>${formatMoney(i.cost)}</td>
+          <td>${recText}</td>
+          <td>${shelfText}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline" onclick="openModal(${i.id})">Edit</button>
+            <button class="btn btn-danger" onclick="deleteItem(${i.id})">Del</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Recurring Table
+    const recItems = items.filter(i => i.recurring);
+    document.getElementById('recurringBody').innerHTML = recItems.map(i => `
+      <tr>
+        <td><strong>${i.name}</strong></td>
+        <td>${i.category}</td>
+        <td>${formatMoney(i.cost)}</td>
+        <td>Every ${i.freq_months} month(s)</td>
+        <td>${i.duration_months} months</td>
+        <td><strong>${formatMoney(i.total_projected_cost)}</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  function toggleRecFields() {
+    const show = document.getElementById('fRecurring').checked;
+    document.querySelectorAll('.rec-field').forEach(el => el.classList.toggle('hidden', !show));
+  }
+
+  function toggleAdjField() {
+    document.getElementById('adjNoteGroup').classList.toggle('hidden', !document.getElementById('fAdjustable').checked);
+  }
+
+  function openModal(id = null) {
+    document.getElementById('modalTitle').textContent = id ? 'Edit Baby Item' : 'Add Baby Item';
+    document.getElementById('editId').value = id || '';
+    if (id) {
+      const i = items.find(x => x.id === id);
+      document.getElementById('fName').value = i.name;
+      document.getElementById('fCategory').value = i.category;
+      document.getElementById('fStatus').value = i.status;
+      document.getElementById('fCost').value = i.cost;
+      document.getElementById('fPurchaseDate').value = i.purchase_date || '';
+      document.getElementById('fShelfLife').value = i.shelf_life_months || 0;
+      document.getElementById('fRecurring').checked = !!i.recurring;
+      document.getElementById('fFreq').value = i.freq_months || 1;
+      document.getElementById('fDuration').value = i.duration_months || 12;
+      document.getElementById('fAdjustable').checked = !!i.adjustable;
+      document.getElementById('fAdjustNote').value = i.adjust_note || '';
+      document.getElementById('fNotes').value = i.notes || '';
+    } else {
+      document.getElementById('fName').value = '';
+      document.getElementById('fCost').value = 0;
+      document.getElementById('fPurchaseDate').value = '';
+      document.getElementById('fShelfLife').value = 0;
+      document.getElementById('fRecurring').checked = false;
+      document.getElementById('fAdjustable').checked = false;
+      document.getElementById('fAdjustNote').value = '';
+      document.getElementById('fNotes').value = '';
+    }
+    toggleRecFields();
+    toggleAdjField();
+    document.getElementById('modalBg').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').classList.remove('open');
+  }
+
+  async function saveItem() {
+    const id = document.getElementById('editId').value;
+    const payload = {
+      name: document.getElementById('fName').value.trim(),
+      category: document.getElementById('fCategory').value,
+      status: document.getElementById('fStatus').value,
+      cost: parseFloat(document.getElementById('fCost').value) || 0,
+      purchase_date: document.getElementById('fPurchaseDate').value,
+      shelf_life_months: parseInt(document.getElementById('fShelfLife').value) || 0,
+      recurring: document.getElementById('fRecurring').checked,
+      freq_months: parseInt(document.getElementById('fFreq').value) || 1,
+      duration_months: parseInt(document.getElementById('fDuration').value) || 0,
+      adjustable: document.getElementById('fAdjustable').checked,
+      adjust_note: document.getElementById('fAdjustNote').value.trim(),
+      notes: document.getElementById('fNotes').value.trim()
+    };
+    if (!payload.name) return alert('Please enter an item name.');
+
+    const url = id ? `/api/items/${id}` : '/api/items';
+    const method = id ? 'PUT' : 'POST';
+    await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    closeModal();
+    fetchItems();
+  }
+
+  async function deleteItem(id) {
+    if (!confirm('Delete this item?')) return;
+    await fetch(`/api/items/${id}`, { method: 'DELETE' });
+    fetchItems();
+  }
+
+  function exportCSV() {
+    const headers = ['Name','Category','Status','Cost','Recurring','FreqMonths','DurationMonths','TotalProjected','PurchaseDate','ShelfLifeMonths','ExpirationDate','Adjustable','AdjustNote','Notes'];
+    const rows = items.map(i => headers.map(h => {
+      const map = { Name:i.name, Category:i.category, Status:i.status, Cost:i.cost, Recurring:i.recurring, FreqMonths:i.freq_months, DurationMonths:i.duration_months, TotalProjected:i.total_projected_cost, PurchaseDate:i.purchase_date, ShelfLifeMonths:i.shelf_life_months, ExpirationDate:i.expiration_date, Adjustable:i.adjustable, AdjustNote:i.adjust_note, Notes:i.notes };
+      return `"${String(map[h] ?? '').replace(/"/g, '""')}"`;
+    }).join(','));
+    const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'baby_inventory.csv';
+    a.click();
+  }
+
+  fetchItems();
+</script>
+</body>
+</html>
