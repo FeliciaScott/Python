@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Milestone, Food-as-Medicine & Growth Record Hub</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-bg: #ccfbf1;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      background: linear-gradient(135deg, #047857, #065f46);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+
+    .checklist label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.88rem; cursor: pointer;
+    }
+    .checklist label:last-child { border-bottom: none; }
+    .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+    input, select {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .b-done { background: var(--primary-bg); color: var(--primary); }
+    .b-due { background: var(--warn-bg); color: var(--warn); }
+
+    .pillar-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+    }
+    .pillar-box h4 { margin: 0 0 6px; color: #065f46; font-size: 0.96rem; }
+    .pillar-box ul { margin: 0; padding-left: 18px; }
+    .pillar-box li { margin-bottom: 5px; }
+
+    .note-box {
+      background: var(--primary-bg);
+      color: #065f46;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Milestone, Food-as-Medicine &amp; Growth Hub</h1>
+    <p>Track developmental milestones, whole-food resilience protocols, well-child visits, and growth history (0–24 months)</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button class="btn" style="background:#fff; color:#065f46;" onclick="window.print()">Print Record</button>
+    <a href="/" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Inventory</a>
+    <a href="/prep" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Birth Prep</a>
+    <a href="/lifecycle" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Outgrow &amp; Resale</a>
+    <a href="/finance" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Leave &amp; Childcare</a>
+    <a href="/tracker" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Daily Care Log</a>
+    <a href="/visitors" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Visitors &amp; Help</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SUMMARY BAR -->
+  <div class="kpi-row">
+    <div class="kpi"><div class="lbl">Milestones Checked</div><div class="val" id="kMilestones">0 / 16</div></div>
+    <div class="kpi"><div class="lbl">Protocols Logged</div><div class="val" id="kProtocols">0</div></div>
+    <div class="kpi"><div class="lbl">Latest Weight</div><div class="val" id="kWeight">—</div></div>
+    <div class="kpi"><div class="lbl">Latest Length</div><div class="val" id="kHeight">—</div></div>
+  </div>
+
+  <!-- 1. MILESTONE CHECKLISTS -->
+  <h2 style="margin:0 0 12px;">1. Developmental Milestones (0–24 Months)</h2>
+  <div class="grid-2" id="milestoneGrid"></div>
+
+  <!-- 2. FOOD-AS-MEDICINE & IMMUNE RESILIENCE LOG -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0;">2. Food-as-Medicine &amp; Immune Resilience Log</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:0.86rem;">Track whole-food nutrition pillars, allergen introductions, gut-support habits, and well-child checkup notes.</p>
+      </div>
+      <div class="form-row no-print" style="margin-bottom:0;">
+        <input type="text" id="fxProtocol" placeholder="Protocol / Checkup (e.g., Bone broth + zinc)" style="width:220px;" />
+        <input type="date" id="fxDate" />
+        <select id="fxStatus">
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+          <option value="Planned">Planned</option>
+        </select>
+        <input type="text" id="fxNote" placeholder="Source / Tolerance note" style="width:175px;" />
+        <button class="btn btn-primary" onclick="addProtocol()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="pillar-box">
+        <h4>Micronutrient Foundations</h4>
+        <ul>
+          <li><strong>Iron &amp; Zinc:</strong> Pasture-raised meats, lentils, pumpkin seeds, and hemp hearts.</li>
+          <li><strong>Omega-3s &amp; Choline:</strong> Egg yolks, sardines/wild salmon, and walnuts.</li>
+        </ul>
+      </div>
+      <div class="pillar-box">
+        <h4>Barrier &amp; Gut Support</h4>
+        <ul>
+          <li><strong>Prebiotic fibers:</strong> Oats, stewed apples, squash, and cooked greens.</li>
+          <li><strong>Gentle ferments:</strong> Unsweetened kefir/yogurt (age-appropriate) &amp; broths.</li>
+        </ul>
+      </div>
+      <div class="pillar-box">
+        <h4>Environment &amp; Recovery</h4>
+        <ul>
+          <li><strong>Sleep &amp; light:</strong> Morning outdoor light, dark cool naps, and nasal saline hygiene.</li>
+          <li><strong>Sugar &amp; seed-oil audit:</strong> Minimize ultra-processed snacks during illness windows.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Protocol / Checkup</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="protocolBody"></tbody>
+      </table>
+    </div>
+    <div class="note-box">
+      <strong>Informed Choice Note:</strong> Nutrition, sleep, and clean environments support baseline resilience, though they cannot guarantee immunity against every pathogen. Discuss individualized timing, deferrals, or exemptions openly with your pediatrician.
+    </div>
+  </div>
+
+  <!-- 3. GROWTH LOG -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0;">3. Growth Measurements</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:0.86rem;">Record weight, length, and head circumference at each checkup.</p>
+      </div>
+      <div class="form-row no-print" style="margin-bottom:0;">
+        <input type="date" id="grDate" />
+        <input type="number" id="grWt" placeholder="Weight (lbs)" step="0.1" style="width:120px;" />
+        <input type="number" id="grLen" placeholder="Length (in)" step="0.1" style="width:115px;" />
+        <input type="number" id="grHead" placeholder="Head (in)" step="0.1" style="width:105px;" />
+        <button class="btn btn-blue" onclick="addGrowth()">+ Log</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Weight (lbs)</th>
+            <th>Length (in)</th>
+            <th>Head Circ. (in)</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="growthBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // --- MILESTONES ---
+  const milestoneData = {
+    "0–3 Months": [
+      "Lifts head briefly during tummy time",
+      "Focuses on faces & follows moving objects",
+      "Responds to loud sounds & familiar voices",
+      "Smiles back when smiled at (social smile)"
+    ],
+    "4–6 Months": [
+      "Rolls over from tummy to back (or both ways)",
+      "Reaches for and grabs toys with both hands",
+      "Babbles with vowel/consonant sounds",
+      "Holds head steady without support"
+    ],
+    "7–12 Months": [
+      "Sits up without support",
+      "Crawls, scoots, or pulls up to stand",
+      "Uses pincer grasp to pick up small foods",
+      "Waves bye-bye or says 'mama'/'dada'"
+    ],
+    "13–24 Months": [
+      "Takes first independent steps / walks",
+      "Points to show you something interesting",
+      "Drinks from an open cup or straw",
+      "Puts 2 words together (e.g., 'more milk')"
+    ]
+  };
+
+  let checkedMilestones = JSON.parse(localStorage.getItem('nest_ms_checks') || '{}');
+
+  function renderMilestones() {
+    let total = 0, done = 0;
+    const html = Object.entries(milestoneData).map(([band, items]) => {
+      const bandDone = items.filter((_, i) => checkedMilestones[`${band}_${i}`]).length;
+      const pct = Math.round((bandDone / items.length) * 100);
+      total += items.length;
+      done += bandDone;
+      return `
+        <div class="card checklist" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">${band}</h3>
+            <small style="color:var(--muted); font-weight:600;">${bandDone}/${items.length}</small>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          ${items.map((text, i) => {
+            const key = `${band}_${i}`;
+            const ck = checkedMilestones[key] ? 'checked' : '';
+            return `<label><input type="checkbox" ${ck} onchange="toggleMs('${key}', this.checked)" /><span>${text}</span></label>`;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
+    document.getElementById('milestoneGrid').innerHTML = html;
+    document.getElementById('kMilestones').textContent = `${done} / ${total}`;
+  }
+
+  function toggleMs(key, val) {
+    checkedMilestones[key] = val;
+    localStorage.setItem('nest_ms_checks', JSON.stringify(checkedMilestones));
+    renderMilestones();
+  }
+
+  // --- FOOD-AS-MEDICINE & WELL-CHILD LOG ---
+  const defaultProtocols = [
+    { id: 1, date: "", name: "Newborn Checkup & Feeding Baseline", status: "Planned", note: "Bring hospital discharge sheet & lactation notes" },
+    { id: 2, date: "", name: "6-Month Iron & Allergen Ladder", status: "Active", note: "Single-ingredient purees, egg yolk, nut butter micro-doses" }
+  ];
+  let protocols = JSON.parse(localStorage.getItem('nest_food_protocols') || JSON.stringify(defaultProtocols));
+
+  function saveProtocols() {
+    localStorage.setItem('nest_food_protocols', JSON.stringify(protocols));
+    renderProtocols();
+  }
+  function renderProtocols() {
+    const activeCount = protocols.filter(p => p.status === 'Active' || p.status === 'Completed').length;
+    document.getElementById('kProtocols').textContent = activeCount;
+    document.getElementById('protocolBody').innerHTML = protocols.map(p => `
+      <tr>
+        <td>${p.date || 'TBD'}</td>
+        <td><strong>${p.name}</strong></td>
+        <td><span class="badge ${p.status === 'Completed' ? 'b-done' : 'b-due'}">${p.status}</span></td>
+        <td>${p.note || '—'}</td>
+        <td class="no-print"><button class="btn btn-danger" onclick="delProtocol(${p.id})">Remove</button></td>
+      </tr>
+    `).join('');
+  }
+  function addProtocol() {
+    const name = document.getElementById('fxProtocol').value.trim();
+    if (!name) return alert('Enter a protocol or checkup name.');
+    protocols.push({
+      id: Date.now(),
+      date: document.getElementById('fxDate').value,
+      name,
+      status: document.getElementById('fxStatus').value,
+      note: document.getElementById('fxNote').value.trim()
+    });
+    document.getElementById('fxProtocol').value = '';
+    document.getElementById('fxNote').value = '';
+    saveProtocols();
+  }
+  function delProtocol(id) {
+    protocols = protocols.filter(p => p.id !== id);
+    saveProtocols();
+  }
+
+  // --- GROWTH LOG ---
+  let growth = JSON.parse(localStorage.getItem('nest_growth') || '[]');
+
+  function saveGrowth() {
+    localStorage.setItem('nest_growth', JSON.stringify(growth));
+    renderGrowth();
+  }
+  function renderGrowth() {
+    const sorted = [...growth].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const latest = sorted[0];
+    document.getElementById('kWeight').textContent = latest && latest.wt ? `${latest.wt} lbs` : '—';
+    document.getElementById('kHeight').textContent = latest && latest.len ? `${latest.len} in` : '—';
+
+    if (!sorted.length) {
+      document.getElementById('growthBody').innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No measurements logged yet.</td></tr>';
+      return;
+    }
+    document.getElementById('growthBody').innerHTML = sorted.map(g => `
+      <tr>
+        <td>${g.date || '—'}</td>
+        <td>${g.wt || '—'} lbs</td>
+        <td>${g.len || '—'} in</td>
+        <td>${g.head || '—'} in</td>
+        <td class="no-print"><button class="btn btn-danger" onclick="delGrowth(${g.id})">Delete</button></td>
+      </tr>
+    `).join('');
+  }
+  function addGrowth() {
+    const wt = document.getElementById('grWt').value;
+    const len = document.getElementById('grLen').value;
+    const head = document.getElementById('grHead').value;
+    if (!wt && !len && !head) return alert('Enter at least one measurement.');
+    growth.push({
+      id: Date.now(),
+      date: document.getElementById('grDate').value || new Date().toISOString().slice(0, 10),
+      wt, len, head
+    });
+    document.getElementById('grWt').value = '';
+    document.getElementById('grLen').value = '';
+    document.getElementById('grHead').value = '';
+    saveGrowth();
+  }
+  function delGrowth(id) {
+    growth = growth.filter(g => g.id !== id);
+    saveGrowth();
+  }
+
+  renderMilestones();
+  renderProtocols();
+  renderGrowth();
+</script>
+</body>
+</html>
