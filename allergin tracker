@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Solid Foods & Allergen Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-bg: #ffedd5;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+
+    .allergen-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .allergen-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .allergen-card select, .allergen-card input {
+      padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; width: 100%;
+    }
+
+    input, select {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .b-safe { background: var(--success-bg); color: var(--success); }
+    .b-test { background: var(--warn-bg); color: var(--warn); }
+    .b-react { background: var(--danger-bg); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Solid Foods & Allergen Tracker</h1>
+    <p>Track first foods, textures, top allergens, and feeding reactions in one place</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="/" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Inventory</a>
+    <a href="/prep" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Birth Prep</a>
+    <a href="/lifecycle" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Outgrow & Resale</a>
+    <a href="/finance" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Leave & Childcare</a>
+    <a href="/tracker" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Daily Care Log</a>
+    <a href="/visitors" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Visitors & Help</a>
+    <a href="/milestones" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Milestones</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SUMMARY BAR -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="lbl">First Foods Tried</div>
+      <div class="val" id="kFoods">0 / 100</div>
+      <div class="progress-bar"><div class="progress-fill" id="foodProgress"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Top Allergens Safe</div>
+      <div class="val" id="kAllergens" style="color:var(--success);">0 / 9</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Favorites Loved</div>
+      <div class="val" id="kLoved">0</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Reactions Flagged</div>
+      <div class="val" id="kReact" style="color:var(--danger);">0</div>
+    </div>
+  </div>
+
+  <!-- 1. TOP 9 ALLERGEN TRACKER -->
+  <div class="card">
+    <h2>1. Top 9 Allergen Introduction Tracker</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">Check with your pediatrician before introducing allergens, especially if there is severe eczema or family history.</p>
+    <div class="allergen-grid" id="allergenGrid"></div>
+  </div>
+
+  <!-- 2. 100 FIRST FOODS LOG -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div>
+        <h2 style="margin:0;">2. First Foods Log</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:0.86rem;">Log each new food, texture, and how your baby reacted.</p>
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <input type="text" id="fName" placeholder="Food (e.g., Avocado)" style="width:155px;" />
+        <select id="fCat">
+          <option>Fruit</option>
+          <option>Vegetable</option>
+          <option>Protein</option>
+          <option>Grain</option>
+          <option>Dairy / Other</option>
+        </select>
+        <select id="fPrep">
+          <option>Puree</option>
+          <option>Mashed</option>
+          <option>Soft Finger Food</option>
+        </select>
+        <select id="fStatus">
+          <option value="Loved">Loved</option>
+          <option value="Neutral / Okay">Neutral / Okay</option>
+          <option value="Disliked">Disliked</option>
+          <option value="Reaction Flagged">Reaction Flagged</option>
+        </select>
+        <input type="text" id="fNote" placeholder="Notes (e.g., no rash)" style="width:165px;" />
+        <button class="btn btn-primary" onclick="addFood()">+ Add Food</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Food</th>
+            <th>Category</th>
+            <th>Texture / Prep</th>
+            <th>Response</th>
+            <th>Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="foodBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const topAllergens = [
+    "Peanut", "Egg", "Cow's Milk / Dairy", "Tree Nuts",
+    "Wheat", "Soy", "Fish", "Shellfish", "Sesame"
+  ];
+
+  let allergenState = JSON.parse(localStorage.getItem('nest_allergens') || '{}');
+  let foods = JSON.parse(localStorage.getItem('nest_foods') || JSON.stringify([
+    { id: 1, date: "2026-12-28", name: "Avocado", cat: "Fruit", prep: "Mashed", status: "Loved", note: "Easy to digest, no reaction" }
+  ]));
+
+  function renderAllergens() {
+    let safeCount = 0;
+    document.getElementById('allergenGrid').innerHTML = topAllergens.map(name => {
+      const st = allergenState[name] || { status: "Not Tried", date: "", note: "" };
+      if (st.status === "Safe") safeCount++;
+      return `
+        <div class="allergen-card">
+          <strong>${name}</strong>
+          <select onchange="updateAllergen('${name}', 'status', this.value)">
+            <option value="Not Tried" ${st.status === 'Not Tried' ? 'selected' : ''}>Not Tried</option>
+            <option value="Testing" ${st.status === 'Testing' ? 'selected' : ''}>Testing (Watching)</option>
+            <option value="Safe" ${st.status === 'Safe' ? 'selected' : ''}>Safe (No Reaction)</option>
+            <option value="Reaction" ${st.status === 'Reaction' ? 'selected' : ''}>Reaction — Consult Dr.</option>
+          </select>
+          <input type="date" value="${st.date || ''}" onchange="updateAllergen('${name}', 'date', this.value)" />
+          <input type="text" placeholder="Note (e.g., thinned PB)" value="${st.note || ''}" onchange="updateAllergen('${name}', 'note', this.value)" />
+        </div>
+      `;
+    }).join('');
+    document.getElementById('kAllergens').textContent = `${safeCount} / ${topAllergens.length}`;
+  }
+
+  function updateAllergen(name, field, val) {
+    if (!allergenState[name]) allergenState[name] = { status: "Not Tried", date: "", note: "" };
+    allergenState[name][field] = val;
+    localStorage.setItem('nest_allergens', JSON.stringify(allergenState));
+    renderAllergens();
+  }
+
+  function renderFoods() {
+    const loved = foods.filter(f => f.status === 'Loved').length;
+    const react = foods.filter(f => f.status === 'Reaction Flagged').length;
+
+    document.getElementById('kFoods').textContent = `${foods.length} / 100`;
+    document.getElementById('foodProgress').style.width = `${Math.min(100, foods.length)}%`;
+    document.getElementById('kLoved').textContent = loved;
+    document.getElementById('kReact').textContent = react;
+
+    const body = document.getElementById('foodBody');
+    if (!foods.length) {
+      body.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No first foods logged yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = foods.map(f => {
+      const cls = f.status === 'Loved' ? 'b-safe' : (f.status === 'Reaction Flagged' ? 'b-react' : 'b-test');
+      return `
+        <tr>
+          <td>${f.date}</td>
+          <td><strong>${f.name}</strong></td>
+          <td>${f.cat}</td>
+          <td>${f.prep}</td>
+          <td><span class="badge ${cls}">${f.status}</span></td>
+          <td>${f.note || '—'}</td>
+          <td><button class="btn btn-danger" onclick="delFood(${f.id})">Delete</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function addFood() {
+    const name = document.getElementById('fName').value.trim();
+    if (!name) return alert('Enter a food name.');
+    foods.unshift({
+      id: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      name,
+      cat: document.getElementById('fCat').value,
+      prep: document.getElementById('fPrep').value,
+      status: document.getElementById('fStatus').value,
+      note: document.getElementById('fNote').value.trim()
+    });
+    document.getElementById('fName').value = '';
+    document.getElementById('fNote').value = '';
+    localStorage.setItem('nest_foods', JSON.stringify(foods));
+    renderFoods();
+  }
+
+  function delFood(id) {
+    foods = foods.filter(f => f.id !== id);
+    localStorage.setItem('nest_foods', JSON.stringify(foods));
+    renderFoods();
+  }
+
+  renderAllergens();
+  renderFoods();
+</script>
+</body>
+</html>
