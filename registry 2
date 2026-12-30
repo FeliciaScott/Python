@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby Gear Outgrow &amp; Resale ROI Tracker | NestLedger</title>
+  <meta name="description" content="Plan when to buy, upgrade, or resell cribs, car seats, and strollers. Compare cost-per-month value, vet secondhand safety, browse diverse product lists, and explore ways people can give." />
+  <style>
+    :root {
+      --bg: #f7f3eb;
+      --card: #ffffff;
+      --text: #2b211a;
+      --muted: #6e6259;
+      --primary: #2c4f6b;
+      --primary-bg: #e6eef4;
+      --secondary: #4a3426;
+      --accent-green: #1f5c3a;
+      --accent-green-bg: #e3f1e8;
+      --accent-amber: #a65c00;
+      --accent-amber-bg: #fef3c7;
+      --accent-plum: #5b3a5e;
+      --accent-plum-bg: #f3eaf4;
+      --accent-slate: #3d5a5c;
+      --accent-slate-bg: #e6f0f0;
+      --danger: #991b1b;
+      --danger-bg: #fde8e8;
+      --border: #dfd6c9;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 64px; line-height: 1.55; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      padding: 26px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: 1.7rem; letter-spacing: 0.03em; }
+    header p { margin: 4px 0 0; opacity: 0.92; font-size: 0.9rem; }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; font-size: 0.88rem; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px 24px; margin-bottom: 22px;
+    }
+    .card h2, .card h3 { margin-top: 0; font-family: Georgia, serif; font-weight: 400; color: var(--secondary); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .stat-box .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-box .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--secondary); }
+
+    input, select {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; color: var(--text);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    .table-wrap { overflow-x: auto; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+    th { background: #faf7f2; color: var(--secondary); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .b-ok { background: var(--accent-green-bg); color: var(--accent-green); }
+    .b-warn { background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .b-out { background: var(--danger-bg); color: var(--danger); }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .calc-group label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .calc-group input { width: 100%; }
+
+    .checklist label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f2ece3; font-size: 0.9rem; cursor: pointer;
+    }
+    .checklist label:last-child { border-bottom: none; }
+    .gate-result {
+      margin-top: 12px; padding: 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+    }
+    .gate-pass { background: var(--accent-green-bg); color: var(--accent-green); }
+    .gate-fail { background: var(--danger-bg); color: var(--danger); }
+
+    /* Diverse Layout Patterns for Section 4 */
+    .lane-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .lane-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #faf7f2;
+      color: var(--secondary);
+    }
+
+    .featured-split {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) { .featured-split { grid-template-columns: 1fr; } }
+
+    .ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .compact-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .lane-card {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lane-card.green { border-left-color: var(--accent-green); }
+    .lane-card.amber { border-left-color: var(--accent-amber); }
+    .lane-card.plum { border-left-color: var(--accent-plum); }
+    .lane-card.slate { border-left-color: var(--accent-slate); }
+    .lane-card.brown { border-left-color: var(--secondary); }
+
+    .lane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lane-card h4 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-weight: 400;
+      font-size: 1.08rem;
+      color: var(--secondary);
+    }
+    .chip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+    .lane-card.green .chip { background: var(--accent-green-bg); color: var(--accent-green); }
+    .lane-card.amber .chip { background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .lane-card.plum .chip { background: var(--accent-plum-bg); color: var(--accent-plum); }
+    .lane-card.slate .chip { background: var(--accent-slate-bg); color: var(--accent-slate); }
+    .lane-card.brown .chip { background: #efe6dc; color: var(--secondary); }
+
+    .lane-card p { margin: 0; font-size: 0.89rem; color: var(--muted); }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tags span {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 0; }
+    .mini-table th, .mini-table td { padding: 7px 8px; border-bottom: 1px solid #e9e1d5; }
+    .mini-table th { background: transparent; font-size: 0.7rem; }
+
+    /* Diverse Layout Patterns for Section 5 */
+    .playbook-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .playbook-layout { grid-template-columns: 1fr; } }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fcfaf6;
+    }
+    @media (max-width: 560px) { .pillar-row { grid-template-columns: 1fr; gap: 4px; } }
+    .pillar-num {
+      font-family: Georgia, serif;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .pillar-row h4 { margin: 0 0 4px; font-family: Georgia, serif; font-weight: 400; color: var(--secondary); }
+    .pillar-row p { margin: 0; font-size: 0.89rem; color: var(--muted); }
+
+    .aside-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .script-box {
+      background: #faf7f2;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 15px 17px;
+      font-size: 0.89rem;
+    }
+    .contrast-box {
+      background: var(--accent-slate-bg);
+      border: 1px solid #c9dbdc;
+      border-radius: 8px;
+      padding: 15px 17px;
+      font-size: 0.88rem;
+    }
+    .contrast-box h4 { margin: 0 0 6px; color: var(--accent-slate); font-family: Georgia, serif; font-weight: 400; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Outgrow, Resale &amp; Recall Hub</h1>
+    <p>Know when gear expires by size, recover cash via resale, vet secondhand buys, and route every gift into high-value lists</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="/" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.45);">Inventory</a>
+    <a href="/prep" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.45);">Birth Prep</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. OUTGROW RADAR CONTROLS -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 style="margin:0;">1. Outgrow &amp; Upgrade Radar</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:0.9rem;">Update baby's current weight and height to instantly flag gear that's near or past its safe limit.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:0.85rem; font-weight:600;">Weight (lbs): <input type="number" id="babyWeight" value="14" min="3" max="100" step="0.5" style="width:76px;" oninput="saveStats()" /></label>
+        <label style="font-size:0.85rem; font-weight:600;">Height (in): <input type="number" id="babyHeight" value="25" min="14" max="60" step="0.5" style="width:76px;" oninput="saveStats()" /></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK SUMMARY -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="label">Gear Safe to Use</div>
+      <div class="val" id="statSafe" style="color:var(--accent-green);">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Approaching Limit</div>
+      <div class="val" id="statWarn" style="color:var(--accent-amber);">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Outgrown / Upgrade</div>
+      <div class="val" id="statOut" style="color:var(--danger);">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Est. Resale Pool</div>
+      <div class="val" id="statResale" style="color:var(--primary);">$0</div>
+    </div>
+  </div>
+
+  <!-- GEAR TABLE -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <h3 style="margin:0;">Gear Size Limits, Registration &amp; Resale Log</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="gName" placeholder="Item (e.g., Baby Swing)" />
+        <input type="number" id="gMaxWt" placeholder="Max lbs" style="width:90px;" />
+        <input type="number" id="gMaxHt" placeholder="Max in" style="width:90px;" />
+        <input type="number" id="gResale" placeholder="Resale $" style="width:95px;" />
+        <button class="btn btn-primary" onclick="addGear()">+ Add</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Max Weight / Height</th>
+            <th>Status</th>
+            <th>Registered?</th>
+            <th>Est. Resale</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="gearBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. COST-PER-MONTH & RESALE ROI + SECONDHAND SAFETY GATE -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>2. True Cost-Per-Month &amp; Resale ROI</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-top:-4px;">See what an item actually costs after you resell it.</p>
+      <div class="calc-grid">
+        <div class="calc-group">
+          <label>Purchase Price ($)</label>
+          <input type="number" id="cPrice" value="300" oninput="calcROI()" />
+        </div>
+        <div class="calc-group">
+          <label>Months of Use</label>
+          <input type="number" id="cMonths" value="12" min="1" oninput="calcROI()" />
+        </div>
+        <div class="calc-group">
+          <label>Expected Resale (%)</label>
+          <input type="number" id="cPct" value="50" min="0" max="100" oninput="calcROI()" />
+        </div>
+      </div>
+      <div style="background:var(--primary-bg); border-radius:8px; padding:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div><small style="color:var(--muted);">Cash Recovered</small><div style="font-size:1.25rem; font-weight:700;" id="rBack">$150.00</div></div>
+        <div><small style="color:var(--muted);">True Net Cost</small><div style="font-size:1.25rem; font-weight:700;" id="rNet">$150.00</div></div>
+        <div><small style="color:var(--muted);">Cost / Month</small><div style="font-size:1.25rem; font-weight:700; color:var(--primary);" id="rMonthly">$12.50/mo</div></div>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        <strong>Rule of thumb:</strong> Buy <em>new</em> for car seats, crib mattresses, and bottle nipples. Buy <em>secondhand</em> for bassinets, activity gyms, high chairs, and strollers.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>3. Secondhand Safety Red-Flag Gate</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-top:-4px;">Uncheck any box that fails—we'll tell you whether to buy or walk away.</p>
+      <div class="checklist" id="safetyGate">
+        <label><input type="checkbox" checked onchange="checkGate()" /> Not on the CPSC recall list (checked model &amp; serial #).</label>
+        <label><input type="checkbox" checked onchange="checkGate()" /> Car seat has never been in a crash &amp; is not expired.</label>
+        <label><input type="checkbox" checked onchange="checkGate()" /> Crib has fixed sides (no drop-side rails) &amp; slats ≤ 2⅜ in.</label>
+        <label><input type="checkbox" checked onchange="checkGate()" /> All original straps, buckles, and hardware are intact.</label>
+        <label><input type="checkbox" checked onchange="checkGate()" /> No mold, rust, cracked plastic, or missing manual.</label>
+      </div>
+      <div id="gateResult" class="gate-result gate-pass">PASS — Looks safe to consider buying secondhand.</div>
+    </div>
+  </div>
+
+  <!-- 4. WAYS PEOPLE CAN GIVE (MIXED EDITORIAL LAYOUTS) -->
+  <div class="card">
+    <h2>4. Ways People Can Give, Sourcing Channels &amp; Product Lists</h2>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:0.92rem;">
+      Structured in three distinct formats so guests, planners, and caregivers can scan by funding type, rotation speed, or exit route.
+    </p>
+
+    <div class="lane-tabs" aria-label="Giving categories">
+      <span class="lane-pill">Benefits &amp; Funds</span>
+      <span class="lane-pill">Community &amp; Resale</span>
+      <span class="lane-pill">Consumables &amp; Refills</span>
+      <span class="lane-pill">Kitchen &amp; Safety</span>
+      <span class="lane-pill">Meals &amp; Time</span>
+    </div>
+
+    <!-- Pattern A: Asymmetric Split Feature -->
+    <div class="featured-split">
+      <div class="lane-card green">
+        <div class="lane-top">
+          <h4>Insurance, FSA &amp; HSA Coverage</h4>
+          <span class="chip">Pre-Tax &amp; Policy</span>
+        </div>
+        <p>Add baby within 30 days of birth, confirm in-network lactation consultants, and claim eligible gear before paying out of pocket.</p>
+        <table class="mini-table">
+          <thead><tr><th>Item</th><th>Timing</th></tr></thead>
+          <tbody>
+            <tr><td>Electric / wearable breast pump</td><td>Prenatal claim</td></tr>
+            <tr><td>Flanges, valves &amp; tubing refills</td><td>Every 3–6 mo</td></tr>
+            <tr><td>Thermometer, saline mist &amp; aspirator</td><td>Before due date</td></tr>
+            <tr><td>Nursing pads &amp; mineral sunscreen</td><td>Ongoing</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lane-card plum">
+        <div class="lane-top">
+          <h4>Cash, Leave &amp; Future Funds</h4>
+          <span class="chip">Financial Runway</span>
+        </div>
+        <p>Convert monetary gifts into unpaid-leave bridge money, copay reserves, or compounding education accounts.</p>
+        <div class="tags">
+          <span>529 education deposit</span>
+          <span>HYSA leave buffer</span>
+          <span>Grocery e-cards</span>
+          <span>Pharmacy credit</span>
+          <span>Backup sitter pool</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pattern B: Horizontal Strip for Swaps, Meals & Subscriptions -->
+    <div class="ledger-strip">
+      <div class="lane-card amber">
+        <div class="lane-top">
+          <h4>Community Donations &amp; Swaps</h4>
+          <span class="chip">Zero-Cost</span>
+        </div>
+        <p>Buy Nothing groups, diaper banks, and size-up hand-me-down bins.</p>
+        <div class="tags">
+          <span>Play mats</span>
+          <span>Board books</span>
+          <span>6–24m clothes</span>
+          <span>High chairs</span>
+        </div>
+      </div>
+
+      <div class="lane-card brown">
+        <div class="lane-top">
+          <h4>Time, Meals &amp; Service Gifts</h4>
+          <span class="chip">Low-Clutter</span>
+        </div>
+        <p>Porch drop-offs and chores that protect recovery without hosting.</p>
+        <div class="tags">
+          <span>Freezer soups</span>
+          <span>Oat bakes</span>
+          <span>Laundry fold</span>
+          <span>Errand runs</span>
+        </div>
+      </div>
+
+      <div class="lane-card slate">
+        <div class="lane-top">
+          <h4>Subscription &amp; Refill Credits</h4>
+          <span class="chip">Staggered</span>
+        </div>
+        <p>Schedule credits for month 3+ so closets stay breathable.</p>
+        <div class="tags">
+          <span>Diaper refills</span>
+          <span>Wipe auto-ship</span>
+          <span>Nipple swaps</span>
+          <span>Photo books</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pattern C: Compact Pair for Consumables, Kitchen & Safety/Resale -->
+    <div class="compact-matrix">
+      <div class="lane-card">
+        <div class="lane-top">
+          <h4>One-Time Consumables &amp; Kitchen Gadgets</h4>
+          <span class="chip">Daily Rotation</span>
+        </div>
+        <p>Focus on sizes 2–4 for diapers, respect 30-day open formula rules, and pick dishwasher-safe prep gear.</p>
+        <div class="tags">
+          <span>Diapers (1–5)</span>
+          <span>Fragrance-free wipes</span>
+          <span>Rash paste</span>
+          <span>Milk bags</span>
+          <span>Puree pods</span>
+          <span>Suction bowls</span>
+          <span>Bottle brush</span>
+          <span>Straw cups</span>
+        </div>
+      </div>
+
+      <div class="lane-card green">
+        <div class="lane-top">
+          <h4>Home-Audit Safety &amp; Resale Exits</h4>
+          <span class="chip">Lifecycle Bookends</span>
+        </div>
+        <p>Fund structural childproofing before crawling, then bundle clean gear with manuals for resale or shelter drop-offs.</p>
+        <div class="tags">
+          <span>Wall anchors</span>
+          <span>Outlet caps</span>
+          <span>CO detectors</span>
+          <span>CPST check</span>
+          <span>Crib + cover bundle</span>
+          <span>Stroller kit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. EXTRA IDEAS (SPLIT COLUMN + ASIDE) -->
+  <div class="card">
+    <h2>5. Extra Ideas to Make This Page Stand Out</h2>
+    <div class="playbook-layout">
+      <div class="pillar-list">
+        <div class="pillar-row">
+          <div class="pillar-num">Tiering</div>
+          <div>
+            <h4>“No-Duplicate” Registry Tiers</h4>
+            <p>Label items <strong>Tier A (Must-Own)</strong>, <strong>Tier B (Swap/Borrow)</strong>, and <strong>Tier C (Skip Until Needed)</strong> so guests stop over-indexing on newborn outfits.</p>
+          </div>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-num">Caregivers</div>
+          <div>
+            <h4>Grandparent Duplicate Kit</h4>
+            <p>Maintain one compact backup set—spare car seat base, two sheets, travel wipes, and a printed dosing/allergy card.</p>
+          </div>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-num">Storage</div>
+          <div>
+            <h4>Box-Storage Capsule Rule</h4>
+            <p>Keep only the active size and next size in the room; tape an inventory card to sealed bins so nothing gets double-bought.</p>
+          </div>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-num">Records</div>
+          <div>
+            <h4>Recall &amp; Receipt Vault</h4>
+            <p>Archive DOM photos, serial numbers, and gift receipts in one folder for warranty claims, crash coverage, and resale proof.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="aside-stack">
+        <div class="script-box">
+          <strong>Copy-Paste Guest Note:</strong> “We’re keeping our home low-clutter! Size 2–4 diapers, wipes, freezer meals, a 529/leave-fund gift, or a vetted swap item all help.”
+        </div>
+        <div class="contrast-box">
+          <h4>What to Skip First</h4>
+          <p style="margin:0;">Skip shoe collections before walking, bulky wipe warmers, single-purpose countertop sterilizers, and excessive newborn-only bedding.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const defaultGear = [
+    { id: 1, name: "Bassinet", maxWt: 20, maxHt: 28, resale: 90, registered: true },
+    { id: 2, name: "Infant Car Seat", maxWt: 35, maxHt: 32, resale: 0, registered: true },
+    { id: 3, name: "Baby Swing / Bouncer", maxWt: 25, maxHt: 30, resale: 65, registered: false },
+    { id: 4, name: "Structured Baby Carrier", maxWt: 33, maxHt: 36, resale: 75, registered: false },
+    { id: 5, name: "Convertible High Chair", maxWt: 50, maxHt: 42, resale: 110, registered: true }
+  ];
+
+  let gear = JSON.parse(localStorage.getItem('nest_gear') || JSON.stringify(defaultGear));
+
+  function saveStats() {
+    localStorage.setItem('nest_baby_wt', document.getElementById('babyWeight').value);
+    localStorage.setItem('nest_baby_ht', document.getElementById('babyHeight').value);
+    renderGear();
+  }
+
+  function loadStats() {
+    if (localStorage.getItem('nest_baby_wt')) document.getElementById('babyWeight').value = localStorage.getItem('nest_baby_wt');
+    if (localStorage.getItem('nest_baby_ht')) document.getElementById('babyHeight').value = localStorage.getItem('nest_baby_ht');
+  }
+
+  function saveGear() {
+    localStorage.setItem('nest_gear', JSON.stringify(gear));
+    renderGear();
+  }
+
+  function renderGear() {
+    const wt = parseFloat(document.getElementById('babyWeight').value) || 0;
+    const ht = parseFloat(document.getElementById('babyHeight').value) || 0;
+    let safe = 0, warn = 0, out = 0, resalePool = 0;
+
+    document.getElementById('gearBody').innerHTML = gear.map(g => {
+      const wtRatio = g.maxWt ? wt / g.maxWt : 0;
+      const htRatio = g.maxHt ? ht / g.maxHt : 0;
+      const ratio = Math.max(wtRatio, htRatio);
+
+      let badge = '<span class="badge b-ok">Safe to Use</span>';
+      if (ratio >= 1) { badge = '<span class="badge b-out">Outgrown</span>'; out++; }
+      else if (ratio >= 0.85) { badge = '<span class="badge b-warn">Approaching Limit</span>'; warn++; }
+      else { safe++; }
+
+      resalePool += Number(g.resale || 0);
+
+      return `
+        <tr>
+          <td><strong>${g.name}</strong></td>
+          <td>${g.maxWt} lbs / ${g.maxHt} in</td>
+          <td>${badge}</td>
+          <td><input type="checkbox" ${g.registered ? 'checked' : ''} onchange="toggleReg(${g.id}, this.checked)" /> ${g.registered ? 'Yes' : 'Pending'}</td>
+          <td>$${Number(g.resale || 0).toFixed(0)}</td>
+          <td><button class="btn btn-danger" onclick="removeGear(${g.id})">Remove</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('statSafe').textContent = safe;
+    document.getElementById('statWarn').textContent = warn;
+    document.getElementById('statOut').textContent = out;
+    document.getElementById('statResale').textContent = '$' + resalePool.toLocaleString();
+  }
+
+  function addGear() {
+    const name = document.getElementById('gName').value.trim();
+    if (!name) return alert('Enter an item name.');
+    gear.push({
+      id: Date.now(),
+      name,
+      maxWt: parseFloat(document.getElementById('gMaxWt').value) || 30,
+      maxHt: parseFloat(document.getElementById('gMaxHt').value) || 32,
+      resale: parseFloat(document.getElementById('gResale').value) || 0,
+      registered: false
+    });
+    document.getElementById('gName').value = '';
+    saveGear();
+  }
+
+  function toggleReg(id, val) {
+    const item = gear.find(x => x.id === id);
+    if (item) { item.registered = val; saveGear(); }
+  }
+
+  function removeGear(id) {
+    gear = gear.filter(x => x.id !== id);
+    saveGear();
+  }
+
+  function calcROI() {
+    const price = parseFloat(document.getElementById('cPrice').value) || 0;
+    const months = Math.max(1, parseFloat(document.getElementById('cMonths').value) || 1);
+    const pct = Math.min(100, Math.max(0, parseFloat(document.getElementById('cPct').value) || 0));
+    const back = price * (pct / 100);
+    const net = price - back;
+    document.getElementById('rBack').textContent = '$' + back.toFixed(2);
+    document.getElementById('rNet').textContent = '$' + net.toFixed(2);
+    document.getElementById('rMonthly').textContent = '$' + (net / months).toFixed(2) + '/mo';
+  }
+
+  function checkGate() {
+    const boxes = [...document.querySelectorAll('#safetyGate input[type="checkbox"]')];
+    const allChecked = boxes.every(b => b.checked);
+    const el = document.getElementById('gateResult');
+    if (allChecked) {
+      el.className = 'gate-result gate-pass';
+      el.textContent = 'PASS — Looks safe to consider buying secondhand.';
+    } else {
+      el.className = 'gate-result gate-fail';
+      el.textContent = 'STOP — One or more safety checks failed. Do not buy this item used.';
+    }
+  }
+
+  loadStats();
+  renderGear();
+  calcROI();
+</script>
+</body>
+</html>
