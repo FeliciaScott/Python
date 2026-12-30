@@ -1,0 +1,225 @@
+import json
+import os
+from datetime import datetime, timedelta
+from flask import Flask, jsonify, render_template, request
+
+app = Flask(__name__)
+DATA_FILE = "inventory_data.json"
+
+# Starter dataset covering Health, Safety, Growth, and Adjustable Furniture
+DEFAULT_ITEMS = [
+    {
+        "id": 1,
+        "name": "Convertible Crib (3-in-1)",
+        "category": "Safety",
+        "status": "Owned",
+        "cost": 349.00,
+        "recurring": False,
+        "freq_months": 0,
+        "duration_months": 0,
+        "purchase_date": "2026-11-01",
+        "shelf_life_months": 60,
+        "adjustable": True,
+        "adjust_note": "Crib -> Toddler Bed -> Daybed (up to ~5 yrs)",
+        "notes": "JPMA certified. Lower mattress as baby learns to pull up."
+    },
+    {
+        "id": 2,
+        "name": "Rear-Facing Infant Car Seat",
+        "category": "Safety",
+        "status": "Needed",
+        "cost": 279.00,
+        "recurring": False,
+        "freq_months": 0,
+        "duration_months": 0,
+        "purchase_date": "",
+        "shelf_life_months": 72,
+        "adjustable": True,
+        "adjust_note": "4–35 lbs, adjustable headrest & recline",
+        "notes": "Check manufacturer expiration date stamped on shell."
+    },
+    {
+        "id": 3,
+        "name": "Diapers (Size 1–5 avg.)",
+        "category": "Health",
+        "status": "Needed",
+        "cost": 65.00,
+        "recurring": True,
+        "freq_months": 1,
+        "duration_months": 30,
+        "purchase_date": "2026-12-01",
+        "shelf_life_months": 36,
+        "adjustable": False,
+        "adjust_note": "",
+        "notes": "Approx. 8–10 diapers/day in early months."
+    },
+    {
+        "id": 4,
+        "name": "Infant Formula / Feeding Supplies",
+        "category": "Health",
+        "status": "Needed",
+        "cost": 140.00,
+        "recurring": True,
+        "freq_months": 1,
+        "duration_months": 12,
+        "purchase_date": "",
+        "shelf_life_months": 1,
+        "adjustable": False,
+        "adjust_note": "",
+        "notes": "Opened formula cans must be used within 30 days."
+    },
+    {
+        "id": 5,
+        "name": "Convertible High Chair",
+        "category": "Growth",
+        "status": "Owned",
+        "cost": 220.00,
+        "recurring": False,
+        "freq_months": 0,
+        "duration_months": 0,
+        "purchase_date": "2026-10-15",
+        "shelf_life_months": 96,
+        "adjustable": True,
+        "adjust_note": "Newborn seat -> High chair -> Adult chair",
+        "notes": "Dishwasher-safe tray."
+    },
+    {
+        "id": 6,
+        "name": "Digital Thermometer & First Aid Kit",
+        "category": "Health",
+        "status": "Update Needed",
+        "cost": 45.00,
+        "recurring": False,
+        "freq_months": 0,
+        "duration_months": 0,
+        "purchase_date": "2025-06-01",
+        "shelf_life_months": 24,
+        "adjustable": False,
+        "adjust_note": "",
+        "notes": "Restock saline drops and infant acetaminophen (check expiry)."
+    },
+    {
+        "id": 7,
+        "name": "Baby Wipes",
+        "category": "Health",
+        "status": "Owned",
+        "cost": 25.00,
+        "recurring": True,
+        "freq_months": 1,
+        "duration_months": 36,
+        "purchase_date": "2026-12-20",
+        "shelf_life_months": 24,
+        "adjustable": False,
+        "adjust_note": "",
+        "notes": "Keep sealed to prevent drying out."
+    },
+    {
+        "id": 8,
+        "name": "529 College Savings Contribution",
+        "category": "Finance",
+        "status": "Owned",
+        "cost": 150.00,
+        "recurring": True,
+        "freq_months": 1,
+        "duration_months": 216,
+        "purchase_date": "2026-12-01",
+        "shelf_life_months": 0,
+        "adjustable": False,
+        "adjust_note": "",
+        "notes": "Tax-advantaged growth for future education."
+    }
+]
+
+
+def load_data():
+    if not os.path.exists(DATA_FILE):
+        save_data(DEFAULT_ITEMS)
+        return DEFAULT_ITEMS
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_data(items):
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+
+
+def enrich_item(item):
+    """Add computed financial & shelf-life fields."""
+    cost = float(item.get("cost", 0))
+    recurring = bool(item.get("recurring", False))
+    freq = int(item.get("freq_months") or 1)
+    dur = int(item.get("duration_months") or 0)
+
+    if recurring and freq > 0 and dur > 0:
+        item["total_projected_cost"] = round((dur / freq) * cost, 2)
+    else:
+        item["total_projected_cost"] = round(cost, 2)
+
+    pdate_str = item.get("purchase_date", "")
+    shelf_months = int(item.get("shelf_life_months") or 0)
+    item["expiration_date"] = ""
+    item["expiry_status"] = "N/A"
+
+    if pdate_str and shelf_months > 0:
+        try:
+            pdate = datetime.strptime(pdate_str, "%Y-%m-%d")
+            exp_date = pdate + timedelta(days=shelf_months * 30.44)
+            item["expiration_date"] = exp_date.strftime("%Y-%m-%d")
+            days_left = (exp_date - datetime.now()).days
+            if days_left < 0:
+                item["expiry_status"] = "Expired"
+            elif days_left <= 90:
+                item["expiry_status"] = "Expiring Soon"
+            else:
+                item["expiry_status"] = "Good"
+        except ValueError:
+            pass
+    return item
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/api/items", methods=["GET"])
+def get_items():
+    items = [enrich_item(i) for i in load_data()]
+    return jsonify(items)
+
+
+@app.route("/api/items", methods=["POST"])
+def add_item():
+    items = load_data()
+    new_item = request.json
+    new_id = max([i["id"] for i in items], default=0) + 1
+    new_item["id"] = new_id
+    items.append(new_item)
+    save_data(items)
+    return jsonify(enrich_item(new_item)), 201
+
+
+@app.route("/api/items/<int:item_id>", methods=["PUT"])
+def update_item(item_id):
+    items = load_data()
+    data = request.json
+    for idx, item in enumerate(items):
+        if item["id"] == item_id:
+            data["id"] = item_id
+            items[idx] = data
+            save_data(items)
+            return jsonify(enrich_item(data))
+    return jsonify({"error": "Item not found"}), 404
+
+
+@app.route("/api/items/<int:item_id>", methods=["DELETE"])
+def delete_item(item_id):
+    items = load_data()
+    items = [i for i in items if i["id"] != item_id]
+    save_data(items)
+    return jsonify({"deleted": item_id})
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
