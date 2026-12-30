@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — The Natural Table: Baby Recipes</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #26231f;
+      --muted: #6e675e;
+      --accent: #3f5d47;       /* muted botanical green */
+      --accent-soft: #eef3ef;
+      --border: #e5dfd5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    /* Editorial Navigation */
+    .top-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Hero Masthead */
+    .masthead {
+      max-width: 820px;
+      margin: 56px auto 36px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .masthead h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      font-weight: 400;
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+    .masthead p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+      padding: 0 20px;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      letter-spacing: 0.03em;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Editorial Recipe Grid */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 32px;
+    }
+    .recipe-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .recipe-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(38, 35, 31, 0.08);
+    }
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #ece7de;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .recipe-card:hover .card-img-wrap img {
+      transform: scale(1.03);
+    }
+    .card-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+    .card-excerpt {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 18px;
+      flex: 1;
+    }
+    .card-cta {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Editorial Recipe Modal (Opens on Click) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 23, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--paper);
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius);
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-close {
+      position: sticky;
+      top: 16px;
+      float: right;
+      margin: 16px 16px 0 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      font-size: 1.3rem;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-hero {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+      margin-top: -54px;
+    }
+    .modal-content {
+      padding: 32px 38px 40px;
+    }
+    .modal-content h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 400;
+      margin: 8px 0 12px;
+      line-height: 1.2;
+    }
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 18px 0 24px;
+    }
+    .info-item small {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .info-item span { font-weight: 600; font-size: 0.92rem; }
+
+    .recipe-cols {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 32px;
+    }
+    @media (max-width: 680px) {
+      .recipe-cols { grid-template-columns: 1fr; }
+      .modal-content { padding: 24px; }
+    }
+    .recipe-cols h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin: 0 0 12px;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .recipe-cols ul, .recipe-cols ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.94rem;
+    }
+    .recipe-cols li { margin-bottom: 8px; }
+
+    .note-box {
+      margin-top: 24px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="/" class="brand">NestLedger Journal</a>
+    <div class="nav-links">
+      <a href="/">Inventory</a>
+      <a href="/prep">Birth Prep</a>
+      <a href="/lifecycle">Outgrow &amp; Resale</a>
+      <a href="/finance">Leave &amp; Childcare</a>
+      <a href="/tracker">Daily Log</a>
+      <a href="/foods">Allergens</a>
+    </div>
+  </nav>
+
+  <header class="masthead">
+    <div class="eyebrow">All-Natural Kitchen · Zero Added Sugar</div>
+    <h1>The Natural Table for Little Ones</h1>
+    <p>Wholesome, single-ingredient and gently blended recipes crafted for tiny tummies. Click any dish to reveal the full recipe, prep steps, and storage notes.</p>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterRecipes('All', this)">All Recipes</button>
+    <button class="filter-btn" onclick="filterRecipes('First Purees', this)">First Purees (4–6m)</button>
+    <button class="filter-btn" onclick="filterRecipes('Soft Mash', this)">Soft Mash (6–9m)</button>
+    <button class="filter-btn" onclick="filterRecipes('Finger Foods', this)">Finger Foods (9–12m+)</button>
+    <button class="filter-btn" onclick="filterRecipes('Broths & Soups', this)">Broths &amp; Soups</button>
+  </div>
+
+  <main class="container">
+    <div class="recipe-grid" id="recipeGrid"></div>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div class="modal-backdrop" id="recipeModal" onclick="closeOnBackdrop(event)">
+    <div class="modal-sheet">
+      <button class="modal-close" aria-label="Close recipe" onclick="closeModal()">×</button>
+      <img id="mImg" class="modal-hero" src="" alt="" />
+      <div class="modal-content">
+        <div class="eyebrow" id="mMeta" style="margin-bottom:4px;"></div>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc" style="color:var(--muted); margin:0;"></p>
+
+        <div class="info-strip">
+          <div class="info-item"><small>Stage / Age</small><span id="mAge"></span></div>
+          <div class="info-item"><small>Prep Time</small><span id="mPrep"></span></div>
+          <div class="info-item"><small>Yield</small><span id="mYield"></span></div>
+          <div class="info-item"><small>Storage</small><span id="mStorage"></span></div>
+        </div>
+
+        <div class="recipe-cols">
+          <div>
+            <h3>Ingredients</h3>
+            <ul id="mIngredients"></ul>
+          </div>
+          <div>
+            <h3>Preparation</h3>
+            <ol id="mSteps"></ol>
+          </div>
+        </div>
+
+        <div class="note-box" id="mNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#eee8de"/>
+        <circle cx="400" cy="300" r="170" fill="#3f5d47" opacity="0.14"/>
+        <text x="400" y="295" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#3f5d47">NestLedger Kitchen</text>
+        <text x="400" y="340" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#6e675e">Whole-Food Baby Recipe</text>
+      </svg>
+    `);
+
+    const recipes = [
+      {
+        id: 1,
+        title: "Roasted Sweet Potato Silk",
+        stage: "First Purees",
+        age: "4–6 Months",
+        prep: "30 min",
+        yield: "6 oz (4 servings)",
+        storage: "3 days fridge · 3 mo freezer",
+        img: "https://www.organix.com/sites/organix_com/files/2023-09/10_Banner%20-%20Organix%20-%20Recipe%20-%20Roast%20Sweet%20Potato%20Garlic%20Kale%20Puree_%20Main_6%20Months_Static%20Image_Website_1080px%20by%201080px_2023_1_1.jpg",
+        excerpt: "Naturally sweet oven-roasted sweet potato blended until velvety smooth with warm water or baby's usual milk.",
+        ingredients: [
+          "1 medium organic sweet potato, peeled and cubed",
+          "2–4 tbsp breast milk, formula, or filtered warm water",
+          "Optional (6m+): a tiny pinch of Ceylon cinnamon"
+        ],
+        steps: [
+          "Preheat oven to 400°F (200°C). Spread sweet potato cubes on a parchment-lined baking sheet.",
+          "Roast for 22–25 minutes until completely fork-tender.",
+          "Transfer to a blender and puree until silky smooth, adding warm water or milk a tablespoon at a time to reach your baby's preferred consistency.",
+          "Let cool to lukewarm before serving."
+        ],
+        note: "Allergen Note: Top-allergen free. Roasting instead of boiling preserves more natural beta-carotene and gives a richer flavor without added salt or butter."
+      },
+      {
+        id: 2,
+        title: "Silky Avocado & Pear Mash",
+        stage: "First Purees",
+        age: "5–6 Months",
+        prep: "5 min",
+        yield: "4 oz (2–3 servings)",
+        storage: "Best fresh (24 hrs fridge)",
+        img: "https://loveonetoday.com/wp-content/uploads/2018/01/Love-One-Today-Avocado-Recipes-Facebook-Avocado-Pear-Baby-Puree.jpg",
+        excerpt: "A no-cook powerhouse pairing ripe avocado's healthy fats with naturally sweet Bartlett pear.",
+        ingredients: [
+          "1/2 ripe avocado, pitted and scooped",
+          "1/2 ripe soft pear, peeled and cored",
+          "1–2 tbsp water, breast milk, or formula (if thinning)"
+        ],
+        steps: [
+          "Steam the pear slices for 4 minutes if firm, or mash raw if very ripe and soft.",
+          "Combine avocado and pear in a small bowl and mash thoroughly with a fork or blend for a smoother puree.",
+          "Thin slightly with water or milk if serving to a younger beginner."
+        ],
+        note: "Allergen Note: Top-allergen free. Store any leftover mash with the avocado pit and airtight plastic pressed directly on the surface to slow browning."
+      },
+      {
+        id: 3,
+        title: "Warm Carrot & Apple Velvet",
+        stage: "Soft Mash",
+        age: "6–8 Months",
+        prep: "20 min",
+        yield: "8 oz (4–5 servings)",
+        storage: "3 days fridge · 3 mo freezer",
+        img: "https://i5.walmartimages.com/asr/6208b97d-8982-45cf-841e-d22acc3e2b86.7b205c1b7cb04f609c47a503d76f4511.jpeg",
+        excerpt: "Tender steamed carrots and sweet apples pureed into a comforting, vitamin-rich golden blend.",
+        ingredients: [
+          "2 large carrots, peeled and sliced",
+          "1 sweet apple (such as Honeycrisp or Gala), peeled and cored",
+          "2–3 tbsp reserved steaming water"
+        ],
+        steps: [
+          "Place carrot slices in a steamer basket over simmering water and steam for 10 minutes.",
+          "Add the apple chunks and steam for another 6–8 minutes until both are very soft.",
+          "Blend with a splash of the reserved steaming water until smooth or slightly textured."
+        ],
+        note: "Tip: Pour extra portions into a silicone ice-cube tray, freeze solid, and transfer cubes to a labeled freezer bag for effortless single meals."
+      },
+      {
+        id: 4,
+        title: "Creamy Spinach, Pea & Oat Blend",
+        stage: "Soft Mash",
+        age: "6–9 Months",
+        prep: "15 min",
+        yield: "6 oz (3–4 servings)",
+        storage: "3 days fridge · 2 mo freezer",
+        img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80",
+        excerpt: "Iron-rich rolled oats gently simmered with sweet green peas and baby spinach for sustained energy.",
+        ingredients: [
+          "1/4 cup rolled oats",
+          "1/2 cup frozen or fresh sweet green peas",
+          "1 small handful fresh baby spinach",
+          "3/4 cup water"
+        ],
+        steps: [
+          "Bring water to a gentle boil and add the rolled oats. Simmer on low for 6 minutes, stirring occasionally.",
+          "Stir in the peas and baby spinach during the final 3 minutes until bright green and tender.",
+          "Cool slightly, then puree or pulse in a blender until smooth and creamy."
+        ],
+        note: "Nutrition Note: Pairing spinach and oats (plant-based iron) with vitamin C from the peas helps support gentle iron absorption."
+      },
+      {
+        id: 5,
+        title: "Two-Ingredient Banana Oat Pancakes",
+        stage: "Finger Foods",
+        age: "9–12 Months+",
+        prep: "12 min",
+        yield: "6 mini pancakes",
+        storage: "2 days fridge · 2 mo freezer",
+        img: "https://www.organix.com/sites/organix_com/files/2023-09/Baby%20Oat%20Pancakes%20Square%20Web-1_1.jpg",
+        excerpt: "Soft, naturally sweet mini pancakes made without refined sugar, flour, or dairy—ideal for little hands.",
+        ingredients: [
+          "1 very ripe banana, mashed",
+          "1/2 cup finely ground rolled oats",
+          "1 egg (or 1 tbsp ground flaxseed + 3 tbsp water for egg-free)",
+          "1 tsp unsalted coconut oil or olive oil for the pan"
+        ],
+        steps: [
+          "Mash the banana in a bowl until smooth, then whisk in the egg and ground oats until a thick batter forms.",
+          "Warm a lightly oiled skillet over medium-low heat.",
+          "Spoon small 2-inch rounds onto the pan and cook 2 minutes per side until lightly golden and cooked through.",
+          "Cool completely and cut into soft strips or bite-sized pieces before serving."
+        ],
+        note: "Allergen Note: Contains egg (if using traditional recipe). Only introduce after egg has been safely cleared with your pediatrician."
+      },
+      {
+        id: 6,
+        title: "Baked Broccoli & Sweet Pea Tots",
+        stage: "Finger Foods",
+        age: "9–12 Months+",
+        prep: "25 min",
+        yield: "10 soft tots",
+        storage: "3 days fridge · 2 mo freezer",
+        img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
+        excerpt: "Tender, easy-to-grip baked veggie bites packed with steamed broccoli and soft sweet peas.",
+        ingredients: [
+          "1 cup steamed broccoli florets, finely chopped",
+          "1/3 cup steamed sweet peas, lightly mashed",
+          "1/4 cup rolled oats (pulsed into coarse flour)",
+          "1 egg (or 1 tbsp flax egg)"
+        ],
+        steps: [
+          "Preheat oven to 375°F (190°C) and line a baking sheet with parchment paper.",
+          "Mix finely chopped broccoli, mashed peas, oat flour, and egg until the mixture holds together.",
+          "Shape into small soft cylinders or mini patties.",
+          "Bake for 15–18 minutes until set but still tender enough to squish easily between your fingers."
+        ],
+        note: "Safety Note: Always test texture before serving—finger foods should easily mash between your thumb and forefinger."
+      },
+      {
+        id: 7,
+        title: "Stewed Prune & Plum Compote",
+        stage: "First Purees",
+        age: "5–6 Months",
+        prep: "15 min",
+        yield: "5 oz (3 servings)",
+        storage: "4 days fridge · 2 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Gentle fiber-rich stone fruit cooked down until spoonable to support comfortable digestion.",
+        ingredients: [
+          "4 pitted prunes or 2 ripe plums, chopped",
+          "1/3 cup filtered water",
+          "Pinch of ground cardamom (optional)"
+        ],
+        steps: [
+          "Simmer fruit and water covered on low heat for 10 minutes until tender.",
+          "Blend or fork-mash to a smooth puree, thinning with extra cooking liquid as needed."
+        ],
+        note: "Digestive Note: Natural sorbitol and soluble fiber make this a go-to pairing with iron-rich meals."
+      },
+      {
+        id: 8,
+        title: "Butternut Squash & Ginger Spoonful",
+        stage: "Soft Mash",
+        age: "6–9 Months",
+        prep: "25 min",
+        yield: "8 oz (4 servings)",
+        storage: "3 days fridge · 3 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Velvety winter squash warmed with a whisper of grated ginger for cozy autumn and winter lunches.",
+        ingredients: [
+          "1.5 cups cubed butternut squash",
+          "1/2 tsp finely grated fresh ginger (optional)",
+          "1 tsp olive oil or avocado oil"
+        ],
+        steps: [
+          "Steam or roast squash until fork-tender.",
+          "Blend with oil and ginger until creamy; adjust texture with warm water."
+        ],
+        note: "Tip: Pair with a soft lentil or shredded chicken side for a complete meal."
+      },
+      {
+        id: 9,
+        title: "Red Lentil & Zucchini Porridge",
+        stage: "Soft Mash",
+        age: "6–9 Months",
+        prep: "20 min",
+        yield: "10 oz (5 servings)",
+        storage: "3 days fridge · 2 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Split red lentils dissolve naturally into a mild, protein-dense porridge with grated zucchini.",
+        ingredients: [
+          "1/3 cup rinsed red lentils",
+          "1/2 cup finely grated zucchini",
+          "1.25 cups low-sodium bone or vegetable broth / water"
+        ],
+        steps: [
+          "Simmer lentils and broth for 12–15 minutes until completely soft.",
+          "Stir in zucchini during the last 4 minutes; mash or blend to desired thickness."
+        ],
+        note: "Nutrition Note: Red lentils cook faster than green lentils and require minimal straining."
+      },
+      {
+        id: 10,
+        title: "Soft Egg Yolk & Avocado Toast Strips",
+        stage: "Finger Foods",
+        age: "7–12 Months+",
+        prep: "10 min",
+        yield: "4 strips",
+        storage: "Serve fresh",
+        img: FALLBACK_IMG,
+        excerpt: "Choline-rich cooked egg yolk mashed over ripe avocado on soft, crust-trimmed whole-grain strips.",
+        ingredients: [
+          "1 hard-boiled egg yolk (or whole egg if cleared)",
+          "1/4 ripe avocado",
+          "1 slice soft whole-grain or sourdough bread"
+        ],
+        steps: [
+          "Toast bread lightly, then cut into finger-width strips.",
+          "Mash egg yolk and avocado together and spread thinly over each strip."
+        ],
+        note: "Allergen Note: Introduces egg and wheat; watch for any skin or GI responses after early exposures."
+      },
+      {
+        id: 11,
+        title: "Mini Salmon & Potato Patties",
+        stage: "Finger Foods",
+        age: "8–12 Months+",
+        prep: "25 min",
+        yield: "8 mini patties",
+        storage: "3 days fridge · 2 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Flaked wild-caught salmon folded with mashed potato and herbs, baked until tender.",
+        ingredients: [
+          "1/2 cup cooked, boned salmon, flaked",
+          "1/2 cup mashed russet or sweet potato",
+          "1 tbsp finely chopped parsley",
+          "1 tsp olive oil"
+        ],
+        steps: [
+          "Combine salmon, potato, and parsley; form small flat rounds.",
+          "Bake at 375°F (190°C) for 14–16 minutes until lightly golden."
+        ],
+        note: "Safety Note: Double-check flakes for any stray pin bones before serving."
+      },
+      {
+        id: 12,
+        title: "Warm Bone Broth & Millet Sipper",
+        stage: "Broths & Soups",
+        age: "6–12 Months+",
+        prep: "25 min",
+        yield: "12 oz (4 servings)",
+        storage: "4 days fridge · 3 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Mineral-rich homemade broth simmered with fluffy millet for hydration and gentle recovery.",
+        ingredients: [
+          "1.5 cups unsalted chicken or beef bone broth",
+          "1/4 cup rinsed millet",
+          "1/4 cup finely diced carrots"
+        ],
+        steps: [
+          "Simmer broth, millet, and carrots for 18–20 minutes until grains burst and soften.",
+          "Serve in an open cup or spoon-feed lukewarm."
+        ],
+        note: "Tip: Skim excess surface fat if serving to younger infants."
+      },
+      {
+        id: 13,
+        title: "Creamy White Bean & Herb Soup",
+        stage: "Broths & Soups",
+        age: "8–12 Months+",
+        prep: "18 min",
+        yield: "10 oz (4 servings)",
+        storage: "3 days fridge · 2 mo freezer",
+        img: FALLBACK_IMG,
+        excerpt: "Cannellini beans blended with mild thyme and olive oil for a comforting, spoonable soup.",
+        ingredients: [
+          "1 cup cooked, rinsed cannellini beans",
+          "1 cup unsalted vegetable or chicken broth",
+          "1 tsp olive oil + pinch of dried thyme"
+        ],
+        steps: [
+          "Simmer ingredients together for 8 minutes.",
+          "Pulse to a thick, velvety soup that clings to a spoon."
+        ],
+        note: "Nutrition Note: Great source of plant protein, folate, and soluble fiber."
+      }
+    ];
+
+    function renderGrid(filter = 'All') {
+      const list = filter === 'All' ? recipes : recipes.filter(r => r.stage === filter);
+      document.getElementById('recipeGrid').innerHTML = list.map(r => `
+        <article class="recipe-card" onclick="openRecipe(${r.id})">
+          <div class="card-img-wrap">
+            <img src="${r.img}" alt="${r.title}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>${r.stage}</span>
+              <span>${r.age}</span>
+            </div>
+            <h2 class="card-title">${r.title}</h2>
+            <p class="card-excerpt">${r.excerpt}</p>
+            <div class="card-cta">
+              <span>View Recipe</span>
+              <span>${r.prep} →</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterRecipes(stage, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid(stage);
+    }
+
+    function openRecipe(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      const modalImg = document.getElementById('mImg');
+      modalImg.onerror = () => { modalImg.onerror = null; modalImg.src = FALLBACK_IMG; };
+      modalImg.src = r.img;
+      modalImg.alt = r.title;
+      document.getElementById('mMeta').textContent = `${r.stage} · All-Natural`;
+      document.getElementById('mTitle').textContent = r.title;
+      document.getElementById('mDesc').textContent = r.excerpt;
+      document.getElementById('mAge').textContent = r.age;
+      document.getElementById('mPrep').textContent = r.prep;
+      document.getElementById('mYield').textContent = r.yield;
+      document.getElementById('mStorage').textContent = r.storage;
+      document.getElementById('mIngredients').innerHTML = r.ingredients.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('mSteps').innerHTML = r.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('mNote').textContent = r.note;
+
+      document.getElementById('recipeModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('recipeModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeOnBackdrop(e) {
+      if (e.target.id === 'recipeModal') closeModal();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
