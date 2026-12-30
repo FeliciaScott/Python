@@ -1,0 +1,38 @@
+CONTACT_FILE = "contact_messages.json"
+
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+
+@app.route("/api/contact", methods=["POST"])
+def submit_contact():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip()
+    topic = (data.get("topic") or "General").strip()
+    message = (data.get("message") or "").strip()
+
+    if not name or not email or not message:
+        return jsonify({"error": "Name, email, and message are required."}), 400
+
+    entry = {
+        "id": int(datetime.now().timestamp() * 1000),
+        "submitted_at": datetime.now().isoformat(timespec="seconds"),
+        "name": name,
+        "email": email,
+        "topic": topic,
+        "message": message,
+    }
+
+    messages = []
+    if os.path.exists(CONTACT_FILE):
+        with open(CONTACT_FILE, "r", encoding="utf-8") as f:
+            messages = json.load(f)
+
+    messages.insert(0, entry)
+    with open(CONTACT_FILE, "w", encoding="utf-8") as f:
+        json.dump(messages, f, indent=2)
+
+    return jsonify({"status": "saved", "entry": entry}), 201
