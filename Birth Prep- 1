@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Birth Prep, Hospital Bag & Labor Timer</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2b6cb0;
+      --primary-light: #ebf4ff;
+      --accent: #0f766e;
+      --accent-bg: #ccfbf1;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2, .card h3 { margin-top: 0; }
+
+    /* Countdown */
+    .countdown-num { font-size: 2.6rem; font-weight: 800; color: var(--accent); line-height: 1.1; margin: 8px 0; }
+    .progress-bar {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 12px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+
+    /* Contraction Timer */
+    .timer-display { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 10px 0; }
+    .timer-log { max-height: 160px; overflow-y: auto; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .log-row {
+      display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Bag Checklist */
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .checklist label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 0.9rem;
+    }
+    .checklist label:last-child { border-bottom: none; }
+    .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+    /* Contacts */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .contact-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .contact-card input {
+      width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Birth Prep & Hospital Hub</h1>
+    <p>Due Date Countdown, Hospital Bag Checklist, Contraction Timer & Care Team</p>
+  </div>
+  <a href="/" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">← Back to Inventory</a>
+</header>
+
+<div class="container">
+  <!-- TOP ROW: COUNTDOWN + CONTRACTION TIMER -->
+  <div class="grid-top">
+    <div class="card">
+      <h3>Due Date Countdown</h3>
+      <label style="font-size:0.85rem; color:var(--muted);">Estimated Due Date:</label>
+      <input type="date" id="dueDateInput" onchange="saveDueDate()" style="padding:6px 10px; border:1px solid var(--border); border-radius:6px; margin-left:6px;" />
+      <div class="countdown-num" id="daysLeft">— days</div>
+      <div id="weekInfo" style="color:var(--muted); font-size:0.9rem;">Set your due date to track progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="pregProgress"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Contraction Timer</h3>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-accent" id="timerBtn" onclick="toggleTimer()">Start Contraction</button>
+        <button class="btn btn-outline" onclick="clearLogs()">Clear Log</button>
+      </div>
+      <div class="timer-log" id="timerLog">
+        <div style="color:var(--muted); font-size:0.85rem;">No contractions logged yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOSPITAL BAG CHECKLIST -->
+  <h2 style="margin-bottom:12px;">Hospital Bag Checklist</h2>
+  <div class="bag-grid" id="bagGrid"></div>
+
+  <!-- CARE TEAM & EMERGENCY CONTACTS -->
+  <div class="card">
+    <h3>Care Team & Emergency Contacts (Saved Automatically)</h3>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <strong>OB/GYN or Midwife</strong>
+        <input type="text" data-contact="ob_name" placeholder="Name" oninput="saveContact(this)" />
+        <input type="text" data-contact="ob_phone" placeholder="Phone / After-hours" oninput="saveContact(this)" />
+      </div>
+      <div class="contact-card">
+        <strong>Hospital Labor & Delivery</strong>
+        <input type="text" data-contact="hosp_name" placeholder="Hospital / Address" oninput="saveContact(this)" />
+        <input type="text" data-contact="hosp_phone" placeholder="L&D Direct Line" oninput="saveContact(this)" />
+      </div>
+      <div class="contact-card">
+        <strong>Pediatrician</strong>
+        <input type="text" data-contact="ped_name" placeholder="Doctor / Clinic" oninput="saveContact(this)" />
+        <input type="text" data-contact="ped_phone" placeholder="Phone Number" oninput="saveContact(this)" />
+      </div>
+      <div class="contact-card">
+        <strong>Emergency / Family Backup</strong>
+        <input type="text" data-contact="fam_name" placeholder="Name (e.g., for pets/kids)" oninput="saveContact(this)" />
+        <input type="text" data-contact="fam_phone" placeholder="Phone Number" oninput="saveContact(this)" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- 1. DUE DATE COUNTDOWN ---
+  function loadDueDate() {
+    const saved = localStorage.getItem('nest_due_date');
+    if (saved) document.getElementById('dueDateInput').value = saved;
+    updateCountdown();
+  }
+  function saveDueDate() {
+    localStorage.setItem('nest_due_date', document.getElementById('dueDateInput').value);
+    updateCountdown();
+  }
+  function updateCountdown() {
+    const val = document.getElementById('dueDateInput').value;
+    if (!val) return;
+    const due = new Date(val + 'T00:00:00');
+    const now = new Date();
+    const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+    const totalDays = 280; // 40 weeks
+    const elapsed = Math.max(0, Math.min(totalDays, totalDays - diffDays));
+    const weeks = Math.floor(elapsed / 7);
+    const trimester = weeks < 14 ? '1st Trimester' : (weeks < 28 ? '2nd Trimester' : '3rd Trimester');
+
+    document.getElementById('daysLeft').textContent = diffDays > 0 ? `${diffDays} days` : (diffDays === 0 ? 'Due Today!' : `${Math.abs(diffDays)} days past`);
+    document.getElementById('weekInfo').textContent = `Week ${weeks} · ${trimester} (${Math.round((elapsed / totalDays) * 100)}% complete)`;
+    document.getElementById('pregProgress').style.width = `${(elapsed / totalDays) * 100}%`;
+  }
+
+  // --- 2. HOSPITAL BAG CHECKLIST ---
+  const bagData = {
+    "Birthing Parent": [
+      "Comfortable robe & loose pajamas",
+      "Nursing bra / pads & nipple cream",
+      "Non-slip socks or slippers",
+      "Extra-long phone charger (10 ft)",
+      "Toiletries & lip balm",
+      "Going-home outfit (maternity size)"
+    ],
+    "Partner / Support Person": [
+      "Change of clothes & layers",
+      "Pillow & light blanket",
+      "High-protein snacks & water bottle",
+      "Headphones & chargers",
+      "List of people to text/update"
+    ],
+    "Baby Essentials": [
+      "Installed rear-facing car seat",
+      "2–3 newborn & 0–3m onesies",
+      "Swaddle blanket & baby hat",
+      "Soft mittens & burp cloths",
+      "Going-home outfit"
+    ],
+    "Documents & Admin": [
+      "Photo ID & insurance cards",
+      "Birth plan (2–3 printed copies)",
+      "Hospital pre-registration forms",
+      "Pediatrician contact info",
+      "Folder for birth certificate forms"
+    ]
+  };
+
+  function renderBag() {
+    const savedChecks = JSON.parse(localStorage.getItem('nest_bag_checks') || '{}');
+    const grid = document.getElementById('bagGrid');
+    grid.innerHTML = Object.entries(bagData).map(([section, items]) => `
+      <div class="card checklist">
+        <h3>${section}</h3>
+        ${items.map((item, idx) => {
+          const key = `${section}_${idx}`;
+          const checked = savedChecks[key] ? 'checked' : '';
+          return `<label><input type="checkbox" ${checked} onchange="toggleBag('${key}', this.checked)" /><span>${item}</span></label>`;
+        }).join('')}
+      </div>
+    `).join('');
+  }
+  function toggleBag(key, val) {
+    const savedChecks = JSON.parse(localStorage.getItem('nest_bag_checks') || '{}');
+    savedChecks[key] = val;
+    localStorage.setItem('nest_bag_checks', JSON.stringify(savedChecks));
+  }
+
+  // --- 3. CONTRACTION TIMER ---
+  let timerInterval = null;
+  let startTime = null;
+  let logs = JSON.parse(localStorage.getItem('nest_contractions') || '[]');
+
+  function toggleTimer() {
+    const btn = document.getElementById('timerBtn');
+    if (!timerInterval) {
+      startTime = Date.now();
+      btn.textContent = 'Stop Contraction';
+      btn.className = 'btn btn-danger';
+      timerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - startTime) / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      }, 500);
+    } else {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const durationSec = Math.floor((Date.now() - startTime) / 1000);
+      const last = logs[0];
+      const freqMin = last ? Math.round((startTime - last.start) / 60000) : '—';
+      logs.unshift({ start: startTime, time: new Date(startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), dur: durationSec, freq: freqMin });
+      localStorage.setItem('nest_contractions', JSON.stringify(logs));
+      btn.textContent = 'Start Contraction';
+      btn.className = 'btn btn-accent';
+      document.getElementById('timerDisplay').textContent = '00:00';
+      renderLogs();
+    }
+  }
+  function renderLogs() {
+    const el = document.getElementById('timerLog');
+    if (!logs.length) {
+      el.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">No contractions logged yet.</div>';
+      return;
+    }
+    el.innerHTML = logs.map(l => `
+      <div class="log-row">
+        <span><strong>${l.time}</strong></span>
+        <span>Lasted: ${l.dur}s</span>
+        <span style="color:var(--muted);">Interval: ${l.freq === '—' ? '—' : l.freq + ' min'}</span>
+      </div>
+    `).join('');
+  }
+  function clearLogs() {
+    logs = [];
+    localStorage.removeItem('nest_contractions');
+    renderLogs();
+  }
+
+  // --- 4. CONTACTS ---
+  function loadContacts() {
+    const saved = JSON.parse(localStorage.getItem('nest_contacts') || '{}');
+    document.querySelectorAll('[data-contact]').forEach(inp => {
+      inp.value = saved[inp.dataset.contact] || '';
+    });
+  }
+  function saveContact(inp) {
+    const saved = JSON.parse(localStorage.getItem('nest_contacts') || '{}');
+    saved[inp.dataset.contact] = inp.value;
+    localStorage.setItem('nest_contacts', JSON.stringify(saved));
+  }
+
+  loadDueDate();
+  renderBag();
+  renderLogs();
+  loadContacts();
+</script>
+</body>
+</html>
