@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Emergency, First Aid & Travel Hub</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #26231f;
+      --muted: #6e675e;
+      --accent: #3f5d47;
+      --accent-soft: #eef3ef;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --border: #e5dfd5;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55; padding-bottom: 72px;
+    }
+    .top-nav {
+      border-bottom: 1px solid var(--border); background: var(--bg);
+      padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .brand {
+      font-family: Georgia, serif; font-size: 1.15rem; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink); text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.85rem; }
+    .nav-links a.active, .nav-links a:hover { color: var(--accent); font-weight: 600; }
+
+    .container { max-width: 1140px; margin: 36px auto 0; padding: 0 24px; }
+    .eyebrow {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--danger); font-weight: 600; margin-bottom: 6px;
+    }
+    h1 { font-family: Georgia, serif; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 400; margin: 0 0 8px; }
+    .lead { color: var(--muted); margin: 0 0 24px; max-width: 660px; }
+
+    .banner {
+      background: var(--danger-bg); border: 1px solid #fecaca; border-left: 4px solid var(--danger);
+      border-radius: var(--radius); padding: 14px 18px; margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .banner strong { color: #7f1d1d; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-bottom: 24px; }
+    .card {
+      background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+    }
+    .card h2, .card h3 { font-family: Georgia, serif; font-weight: 400; margin-top: 0; }
+
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .c-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fcfbf8; }
+    .c-box input {
+      width: 100%; margin-top: 6px; padding: 7px 9px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.88rem; background: #fff;
+    }
+
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.9rem; background: #fff;
+    }
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .dose-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #f0ebe3; font-size: 0.9rem;
+    }
+    .dose-row:last-child { border-bottom: none; }
+
+    .checklist label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 0;
+      border-bottom: 1px solid #f0ebe3; font-size: 0.9rem; cursor: pointer;
+    }
+    .checklist label:last-child { border-bottom: none; }
+    .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
+  </style>
+</head>
+
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WVDXLVXM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+
+<body>
+
+  <nav class="top-nav">
+    <a href="/" class="brand">NestLedger</a>
+    <div class="nav-links">
+      <a href="/">Inventory</a>
+      <a href="/prep">Birth Prep</a>
+      <a href="/lifecycle">Outgrow & Resale</a>
+      <a href="/finance">Leave & Childcare</a>
+      <a href="/tracker">Daily Log</a>
+      <a href="/foods">Allergens</a>
+      <a href="/recipes">Recipes</a>
+      <a href="/shop">Shop</a>
+      <a href="/nursery">Nursery Setup</a>
+      <a href="/recovery">Recovery & Milk</a>
+      <a href="/emergency" class="active">Emergency & Travel</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="eyebrow">Readiness & Peace of Mind</div>
+    <h1>Emergency, First Aid & Travel Hub</h1>
+    <p class="lead">Keep critical phone numbers, doctor-approved dosing notes, medication logs, and trip checklists in one calm place.</p>
+
+    <div class="banner">
+      <div>
+        <strong>Life-threatening emergency?</strong> Call <strong>911</strong> (US). For poisoning questions: <strong>1-800-222-1222</strong>.
+      </div>
+      <button class="btn btn-outline" style="background:#fff;" onclick="copySummary()">Copy Care Summary</button>
+    </div>
+
+    <!-- Care & Emergency Contacts -->
+    <div class="card" style="margin-bottom:24px;">
+      <h2>1. Quick-Reference Care Contacts (Auto-Saved)</h2>
+      <div class="contact-grid">
+        <div class="c-box">
+          <strong>Pediatrician / Clinic</strong>
+          <input type="text" data-ec="ped_name" placeholder="Clinic name" oninput="saveEC()" />
+          <input type="text" data-ec="ped_phone" placeholder="Day & after-hours phone" oninput="saveEC()" />
+        </div>
+        <div class="c-box">
+          <strong>Nearest Pediatric ER / Urgent Care</strong>
+          <input type="text" data-ec="er_name" placeholder="Facility & address" oninput="saveEC()" />
+          <input type="text" data-ec="er_phone" placeholder="Phone number" oninput="saveEC()" />
+        </div>
+        <div class="c-box">
+          <strong>Allergies & Conditions</strong>
+          <input type="text" data-ec="allergies" placeholder="Known allergies or NKDA" oninput="saveEC()" />
+          <input type="text" data-ec="weight_ref" placeholder="Last weighed (e.g., 16.4 lbs)" oninput="saveEC()" />
+        </div>
+        <div class="c-box">
+          <strong>Babysitter / Backup Contact</strong>
+          <input type="text" data-ec="sitter_name" placeholder="Name & relationship" oninput="saveEC()" />
+          <input type="text" data-ec="sitter_phone" placeholder="Phone number" oninput="saveEC()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Medication & Doctor Dosage Log -->
+      <div class="card">
+        <h2>2. Medication & Dosing Log</h2>
+        <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px;">Always confirm infant medication doses directly with your pediatrician or pharmacist.</p>
+        <div class="form-row">
+          <input type="text" id="medName" placeholder="Medication (e.g., Gas drops)" style="flex:1.4; min-width:140px;" />
+          <input type="text" id="medDose" placeholder="Dose (e.g., 0.3 mL)" style="flex:1; min-width:100px;" />
+          <button class="btn btn-accent" onclick="addDose()">Log Dose</button>
+        </div>
+        <div id="doseList"></div>
+      </div>
+
+      <!-- Travel Readiness Checklist -->
+      <div class="card">
+        <h2>3. Trip & Car-Seat Readiness</h2>
+        <div class="checklist" id="tripChecks">
+          <label><input type="checkbox" data-tr="0" onchange="saveTrip()" /><span>Car seat harness height, chest clip level, and expiration checked.</span></label>
+          <label><input type="checkbox" data-tr="1" onchange="saveTrip()" /><span>Pack 2 extra outfits per day + spare diapers, wipes, and rash cream.</span></label>
+          <label><input type="checkbox" data-tr="2" onchange="saveTrip()" /><span>Insulated cooler + ice packs for milk/formula transport; plan 2-hr stops.</span></label>
+          <label><input type="checkbox" data-tr="3" onchange="saveTrip()" /><span>Confirm hotel/host has a safe, flat sleep surface (no loose bedding).</span></label>
+          <label><input type="checkbox" data-tr="4" onchange="saveTrip()" /><span>Bring insurance cards, pediatrician contact, thermometer, and saline drops.</span></label>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let ecData = JSON.parse(localStorage.getItem('nest_emergency_contacts') || '{}');
+    let doses = JSON.parse(localStorage.getItem('nest_med_doses') || '[]');
+
+    function loadEC() {
+      document.querySelectorAll('[data-ec]').forEach(inp => {
+        inp.value = ecData[inp.dataset.ec] || '';
+      });
+    }
+    function saveEC() {
+      document.querySelectorAll('[data-ec]').forEach(inp => {
+        ecData[inp.dataset.ec] = inp.value;
+      });
+      localStorage.setItem('nest_emergency_contacts', JSON.stringify(ecData));
+    }
+
+    function addDose() {
+      const name = document.getElementById('medName').value.trim();
+      const dose = document.getElementById('medDose').value.trim();
+      if (!name) return alert('Enter a medication name.');
+      doses.unshift({ id: Date.now(), ts: Date.now(), name, dose: dose || 'As directed' });
+      document.getElementById('medName').value = '';
+      document.getElementById('medDose').value = '';
+      localStorage.setItem('nest_med_doses', JSON.stringify(doses));
+      renderDoses();
+    }
+    function delDose(id) {
+      doses = doses.filter(d => d.id !== id);
+      localStorage.setItem('nest_med_doses', JSON.stringify(doses));
+      renderDoses();
+    }
+    function renderDoses() {
+      const el = document.getElementById('doseList');
+      if (!doses.length) {
+        el.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">No doses logged yet.</div>';
+        return;
+      }
+      el.innerHTML = doses.slice(0, 10).map(d => {
+        const t = new Date(d.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `<div class="dose-row">
+          <div><strong>${d.name}</strong> · ${d.dose}<br><small style="color:var(--muted);">${t}</small></div>
+          <button class="btn btn-danger" onclick="delDose(${d.id})">Remove</button>
+        </div>`;
+      }).join('');
+    }
+
+    function saveTrip() {
+      const state = [...document.querySelectorAll('[data-tr]')].map(cb => cb.checked);
+      localStorage.setItem('nest_trip_checks', JSON.stringify(state));
+    }
+    function loadTrip() {
+      const saved = JSON.parse(localStorage.getItem('nest_trip_checks') || '[]');
+      document.querySelectorAll('[data-tr]').forEach((cb, i) => { cb.checked = !!saved[i]; });
+    }
+
+    function copySummary() {
+      const lines = [
+        `Pediatrician: ${ecData.ped_name || 'N/A'} (${ecData.ped_phone || 'N/A'})`,
+        `Urgent Care / ER: ${ecData.er_name || 'N/A'} (${ecData.er_phone || 'N/A'})`,
+        `Allergies: ${ecData.allergies || 'None noted'}`,
+        `Last Weight: ${ecData.weight_ref || 'N/A'}`,
+        `Backup Contact: ${ecData.sitter_name || 'N/A'} (${ecData.sitter_phone || 'N/A'})`
+      ];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => alert('Care summary copied to clipboard.'));
+    }
+
+    loadEC();
+    renderDoses();
+    loadTrip();
+  </script>
+</body>
+</html>
