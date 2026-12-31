@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger — Admin, Benefits & Paperwork Hub</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #26231f;
+      --muted: #6e675e;
+      --accent: #3f5d47;
+      --accent-soft: #eef3ef;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e5dfd5;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      padding-bottom: 72px;
+    }
+    .top-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.85rem; }
+    .nav-links a.active, .nav-links a:hover { color: var(--accent); font-weight: 600; }
+
+    .container { max-width: 1140px; margin: 36px auto 0; padding: 0 24px; }
+    .eyebrow {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+    .lead { color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi .lbl { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+    .kpi .val { font-size: 1.55rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .card h2 { font-family: Georgia, serif; font-weight: 400; margin-top: 0; }
+
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #faf8f5; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .b-done { background: var(--accent-soft); color: var(--accent); }
+    .b-prog { background: var(--warn-bg); color: var(--warn); }
+    .b-todo { background: #f1efe9; color: var(--muted); }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .vault-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fcfbf8;
+    }
+    .vault-box strong { display: block; color: var(--accent); margin-bottom: 6px; }
+    .vault-box textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      resize: vertical;
+      background: #fff;
+    }
+  </style>
+</head>
+
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WVDXLVXM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+
+<body>
+
+  <nav class="top-nav">
+    <a href="/" class="brand">NestLedger</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/inventory">Inventory</a>
+      <a href="/prep">Birth Prep</a>
+      <a href="/finance">Leave & Childcare</a>
+      <a href="/tracker">Daily Log</a>
+      <a href="/recovery">Recovery & Milk</a>
+      <a href="/emergency">Emergency</a>
+      <a href="/admin" class="active">Admin & Benefits</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="eyebrow">Post-Birth Paperwork & Deadlines</div>
+    <h1>Admin, Benefits & Paperwork Hub</h1>
+    <p class="lead">Track 30-day insurance add-ons, vital records, leave claims, and confirmation numbers without digging through old emails.</p>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="lbl">Completed</div><div class="val" id="kDone">0</div></div>
+      <div class="kpi"><div class="lbl">In Progress</div><div class="val" id="kProg" style="color:var(--warn);">0</div></div>
+      <div class="kpi"><div class="lbl">Pending</div><div class="val" id="kTodo">0</div></div>
+      <div class="kpi"><div class="lbl">Insurance Window</div><div class="val" id="kWindow">30 Days</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Filing & Benefit Checklist</h2>
+          <p style="margin:4px 0 0; color:var(--muted); font-size:0.86rem;">Cycle status as forms are submitted, approved, or received.</p>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <input type="text" id="aTask" placeholder="Task (e.g., Add baby to dental plan)" style="width:220px;" />
+          <input type="date" id="aDue" />
+          <select id="aStatus">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+          <input type="text" id="aRef" placeholder="Claim / ref #" style="width:140px;" />
+          <button class="btn btn-accent" onclick="addTask()">+ Add</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Target Date</th>
+              <th>Status</th>
+              <th>Reference / Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Local Reference Vault (Auto-Saved)</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-6px;">Store non-sensitive filing reminders, portal URLs, and policy numbers for quick calls.</p>
+      <div class="vault-grid">
+        <div class="vault-box">
+          <strong>Health & Dental Enrollment</strong>
+          <textarea rows="3" data-v="health" placeholder="Carrier, group #, HR contact, qualifying-event deadline..."></textarea>
+        </div>
+        <div class="vault-box">
+          <strong>Vital Records & SSN</strong>
+          <textarea rows="3" data-v="vital" placeholder="Hospital worksheet date, registrar office, mailing status..."></textarea>
+        </div>
+        <div class="vault-box">
+          <strong>Leave, FSA & Tax Notes</strong>
+          <textarea rows="3" data-v="leave" placeholder="Short-term disability claim #, Dependent Care FSA cap..."></textarea>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const defaultTasks = [
+      { id: 1, task: "Add baby to health insurance (30-day window)", due: "", status: "Pending", ref: "HR portal" },
+      { id: 2, task: "Confirm Social Security card & birth certificate request", due: "", status: "In Progress", ref: "Hospital desk" },
+      { id: 3, task: "Submit parental leave / STD documentation", due: "", status: "Pending", ref: "" },
+      { id: 4, task: "Review Dependent Care FSA / tax credit eligibility", due: "", status: "Pending", ref: "" }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem('nest_admin_tasks') || JSON.stringify(defaultTasks));
+    let vault = JSON.parse(localStorage.getItem('nest_admin_vault') || '{}');
+
+    function saveTasks() {
+      localStorage.setItem('nest_admin_tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    function addTask() {
+      const task = document.getElementById('aTask').value.trim();
+      if (!task) return alert('Enter a task name.');
+      tasks.unshift({
+        id: Date.now(),
+        task,
+        due: document.getElementById('aDue').value,
+        status: document.getElementById('aStatus').value,
+        ref: document.getElementById('aRef').value.trim()
+      });
+      document.getElementById('aTask').value = '';
+      document.getElementById('aRef').value = '';
+      saveTasks();
+    }
+
+    function cycleStatus(id) {
+      const order = ['Pending', 'In Progress', 'Done'];
+      const row = tasks.find(t => t.id === id);
+      if (!row) return;
+      row.status = order[(order.indexOf(row.status) + 1) % order.length];
+      saveTasks();
+    }
+
+    function delTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+    }
+
+    function renderTasks() {
+      document.getElementById('kDone').textContent = tasks.filter(t => t.status === 'Done').length;
+      document.getElementById('kProg').textContent = tasks.filter(t => t.status === 'In Progress').length;
+      document.getElementById('kTodo').textContent = tasks.filter(t => t.status === 'Pending').length;
+
+      const body = document.getElementById('adminBody');
+      if (!tasks.length) {
+        body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No admin tasks logged yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = tasks.map(t => {
+        const cls = t.status === 'Done' ? 'b-done' : (t.status === 'In Progress' ? 'b-prog' : 'b-todo');
+        return `
+          <tr>
+            <td><strong>${t.task}</strong></td>
+            <td>${t.due || '—'}</td>
+            <td><span class="badge ${cls}">${t.status}</span></td>
+            <td>${t.ref || '—'}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline" onclick="cycleStatus(${t.id})">Next Status</button>
+              <button class="btn btn-danger" onclick="delTask(${t.id})">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-v]').forEach(area => {
+      area.value = vault[area.dataset.v] || '';
+      area.addEventListener('input', () => {
+        vault[area.dataset.v] = area.value;
+        localStorage.setItem('nest_admin_vault', JSON.stringify(vault));
+      });
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
