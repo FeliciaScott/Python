@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory &amp; Cost Tracker | NestLedger Journal</title>
+  <meta name="description" content="Combined infant inventory and cost planner with curated essentials, growing-stage clothes, groceries, and localStorage budget tracking." />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #26231f;
+      --muted: #6e675e;
+      --accent: #3f5d47;       /* muted botanical green */
+      --accent-soft: #eef3ef;
+      --border: #e5dfd5;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 72px;
+    }
+
+    /* Navigation */
+    .top-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .masthead {
+      padding: 52px 0 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .masthead h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.14;
+      margin: 0 0 12px;
+    }
+    .masthead p {
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.7rem;
+      color: var(--ink);
+    }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .pill.active, .pill:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search-input, .form-input, .form-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .search-input { border-radius: 999px; min-width: 220px; }
+
+    /* Add Custom Item Form */
+    .add-panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+    .add-panel h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin: 0 0 14px;
+    }
+    .add-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 1fr 0.8fr 0.8fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--bg);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    tr.owned-row { background: var(--accent-soft); }
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .stage-note { color: var(--muted); font-size: 0.84rem; }
+    .qty-input, .price-input {
+      width: 78px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .del-btn:hover { border-color: #9e4738; color: #9e4738; }
+
+    @media (max-width: 900px) {
+      .add-grid { grid-template-columns: 1fr 1fr; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="https://sites.google.com/view/babyledger" class="brand" target="_blank">NestLedger Journal</a>
+    <div class="nav-links">
+      <a href="https://sites.google.com/view/babyledger" target="_blank">Home</a>
+      <a href="https://sites.google.com/view/babyledger/natural-recipes" target="_blank">Natural Table</a>
+      <a href="https://sites.google.com/view/babyledger/safe-food" target="_blank">Safe Food</a>
+      <a href="https://sites.google.com/view/babyledger/natural-baby-pantry" target="_blank">Pantry</a>
+      <a href="https://sites.google.com/view/babyledger/milk-transition-guide" target="_blank">Milk Transition</a>
+      <a href="https://sites.google.com/view/babyledger/inventory" class="active" target="_blank">Inventory &amp; Cost</a>
+      <a href="https://sites.google.com/view/babyledger/products-1" target="_blank">Products</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="masthead">
+      <div class="eyebrow">Inventory &amp; Cost Tracker · Combined Planner</div>
+      <h1>Starter Gear, Growing Clothes &amp; Grocery Ledger</h1>
+      <p>Combine curated recommendations with live quantities and estimated costs. Check off what you already own, filter by stage or category, and save custom items locally in your browser.</p>
+    </header>
+
+    <section class="summary-grid" aria-label="Budget summary">
+      <div class="stat-card">
+        <div class="stat-label">Estimated Total Plan</div>
+        <div class="stat-value" id="totalPlan">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Already Owned / Spent</div>
+        <div class="stat-value" id="totalOwned">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining to Budget</div>
+        <div class="stat-value" id="totalRemaining">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Items Checked Off</div>
+        <div class="stat-value" id="ownedCount">0 / 0</div>
+      </div>
+    </section>
+
+    <section class="add-panel" aria-label="Add custom inventory item">
+      <h2>Add Custom Item</h2>
+      <form class="add-grid" onsubmit="addCustomItem(event)">
+        <input type="text" id="newName" class="form-input" placeholder="Item name (e.g., Wool Sleep Sack, Canned Peaches)" required />
+        <select id="newCategory" class="form-select">
+          <option value="Gear">Gear</option>
+          <option value="Clothes">Clothes</option>
+          <option value="Groceries">Groceries</option>
+          <option value="Feeding">Feeding</option>
+          <option value="Nursery">Nursery</option>
+        </select>
+        <input type="text" id="newStage" class="form-input" placeholder="Stage (e.g., 6–9m)" />
+        <input type="number" id="newQty" class="form-input" min="1" value="1" aria-label="Quantity" />
+        <input type="number" id="newPrice" class="form-input" min="0" step="0.01" placeholder="Unit $" aria-label="Unit price" />
+        <button type="submit" class="btn-accent">+ Add</button>
+      </form>
+    </section>
+
+    <div class="toolbar">
+      <div class="pills" role="tablist" aria-label="Filter inventory by category">
+        <button class="pill active" onclick="setCategory('All', this)">All</button>
+        <button class="pill" onclick="setCategory('Gear', this)">Gear</button>
+        <button class="pill" onclick="setCategory('Clothes', this)">Clothes</button>
+        <button class="pill" onclick="setCategory('Groceries', this)">Groceries</button>
+        <button class="pill" onclick="setCategory('Feeding', this)">Feeding</button>
+        <button class="pill" onclick="setCategory('Nursery', this)">Nursery</button>
+      </div>
+      <div class="toolbar-actions">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search items or stages..." oninput="render()" />
+        <button type="button" class="btn-ghost" onclick="exportCSV()">Export CSV</button>
+        <button type="button" class="btn-ghost" onclick="resetDefaults()">Reset Defaults</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Have</th>
+            <th>Item &amp; Guidance</th>
+            <th>Category</th>
+            <th>Stage</th>
+            <th>Qty</th>
+            <th>Unit Cost</th>
+            <th>Subtotal</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "nestledger_combined_inventory_v1";
+
+    const defaultItems = [
+      // Gear
+      { id: "car-seat", name: "Convertible Car Seat", note: "Rear-facing first; check vehicle fit & expiration", category: "Gear", stage: "0–4 yrs", qty: 1, price: 290, owned: false },
+      { id: "stroller", name: "Everyday Stroller", note: "Full recline or bassinet compatibility for early walks", category: "Gear", stage: "0–3 yrs", qty: 1, price: 320, owned: false },
+      { id: "carrier", name: "Ergonomic Soft Carrier", note: "Hands-free errands and settling", category: "Gear", stage: "2–18m", qty: 1, price: 145, owned: false },
+
+      // Clothes (as baby grows)
+      { id: "nb-0-3m-pack", name: "Zip Footies & Bodysuits Bundle", note: "Breathable cotton/bamboo; prioritize two-way zippers", category: "Clothes", stage: "0–3m", qty: 8, price: 12, owned: false },
+      { id: "3-9m-layers", name: "Rompers, Cardigans & Socks", note: "Mix-and-match layers for temperature shifts", category: "Clothes", stage: "3–9m", qty: 10, price: 14, owned: false },
+      { id: "9-18m-toddler", name: "Pull-On Pants, Tees & Sleep Sacks", note: "Stretchy waistbands for crawling and cruising", category: "Clothes", stage: "9–18m", qty: 8, price: 16, owned: false },
+      { id: "18-24m-outer", name: "Weather Layers & Flexible Shoes", note: "Soft-sole starter shoes once walking outdoors", category: "Clothes", stage: "18–24m", qty: 4, price: 28, owned: false },
+
+      // Groceries (as baby grows)
+      { id: "milk-formula", name: "Milk / Formula Supply Cycle", note: "Primary nutrition early; tapers after 12m per pediatrician", category: "Groceries", stage: "0–12m", qty: 4, price: 42, owned: false },
+      { id: "puree-staples", name: "Oats, Lentils & Steaming Produce", note: "Batch-prep sweet potato, peas, squash, and berries", category: "Groceries", stage: "6–9m", qty: 2, price: 38, owned: false },
+      { id: "family-groceries", name: "Eggs, Yogurt, Avocados & Soft Proteins", note: "Transitioning toward shared household meals", category: "Groceries", stage: "9–24m", qty: 2, price: 65, owned: false },
+
+      // Feeding
+      { id: "high-chair", name: "Adjustable High Chair", note: "Footrest support for 90-90-90 posture", category: "Feeding", stage: "6–36m", qty: 1, price: 180, owned: false },
+      { id: "glass-jars", name: "4 oz Glass Prep Jars & Trays", note: "Non-porous freezer and fridge storage", category: "Feeding", stage: "6–18m", qty: 2, price: 24, owned: false },
+      { id: "cups-spoons", name: "Open Cup & Soft-Tip Spoons", note: "Early hydration and self-feeding practice", category: "Feeding", stage: "6–24m", qty: 2, price: 18, owned: false },
+
+      // Nursery
+      { id: "crib-mattress", name: "Convertible Crib & Firm Mattress", note: "Fitted organic cotton sheets (2–3 sets)", category: "Nursery", stage: "0–4 yrs", qty: 1, price: 420, owned: false },
+      { id: "monitor-sound", name: "Audio Monitor & White Noise", note: "Simple, reliable room coverage", category: "Nursery", stage: "0–24m", qty: 1, price: 110, owned: false }
+    ];
+
+    let items = loadItems();
+    let activeCategory = "All";
+
+    function loadItems() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) && saved.length ? saved : structuredClone(defaultItems);
+      } catch {
+        return structuredClone(defaultItems);
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function addCustomItem(e) {
+      e.preventDefault();
+      const name = document.getElementById("newName").value.trim();
+      const category = document.getElementById("newCategory").value;
+      const stage = document.getElementById("newStage").value.trim() || "All stages";
+      const qty = Math.max(1, parseInt(document.getElementById("newQty").value, 10) || 1);
+      const price = Math.max(0, parseFloat(document.getElementById("newPrice").value) || 0);
+      if (!name) return;
+
+      items.unshift({
+        id: "custom-" + Date.now(),
+        name,
+        note: "Custom household entry",
+        category,
+        stage,
+        qty,
+        price,
+        owned: false
+      });
+
+      saveItems();
+      e.target.reset();
+      document.getElementById("newQty").value = 1;
+      render();
+    }
+
+    function toggleOwned(id) {
+      const item = items.find(i => i.id === id);
+      if (item) { item.owned = !item.owned; saveItems(); render(); }
+    }
+
+    function updateQty(id, val) {
+      const item = items.find(i => i.id === id);
+      if (item) { item.qty = Math.max(1, parseInt(val, 10) || 1); saveItems(); render(); }
+    }
+
+    function updatePrice(id, val) {
+      const item = items.find(i => i.id === id);
+      if (item) { item.price = Math.max(0, parseFloat(val) || 0); saveItems(); render(); }
+    }
+
+    function removeItem(id) {
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
+
+    function resetDefaults() {
+      items = structuredClone(defaultItems);
+      saveItems();
+      render();
+    }
+
+    function fmt(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function exportCSV() {
+      const rows = [["Have", "Item", "Category", "Stage", "Qty", "Unit Cost", "Subtotal"]];
+      items.forEach(i => rows.push([
+        i.owned ? "Yes" : "No",
+        `"${i.name.replace(/"/g, '""')}"`,
+        i.category,
+        `"${i.stage.replace(/"/g, '""')}"`,
+        i.qty,
+        i.price.toFixed(2),
+        (i.qty * i.price).toFixed(2)
+      ]));
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nestledger-inventory-cost.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = items.filter(i => {
+        const catMatch = activeCategory === "All" || i.category === activeCategory;
+        const qMatch = !q ||
+          i.name.toLowerCase().includes(q) ||
+          i.note.toLowerCase().includes(q) ||
+          i.stage.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+
+      const tbody = document.getElementById("inventoryBody");
+      tbody.innerHTML = filtered.map(i => {
+        const subtotal = i.qty * i.price;
+        return `
+          <tr class="${i.owned ? "owned-row" : ""}">
+            <td><input type="checkbox" ${i.owned ? "checked" : ""} onchange="toggleOwned('${i.id}')" aria-label="Mark ${i.name} as owned" /></td>
+            <td>
+              <strong>${i.name}</strong><br />
+              <span class="stage-note">${i.note}</span>
+            </td>
+            <td><span class="cat-tag">${i.category}</span></td>
+            <td><span class="stage-note">${i.stage}</span></td>
+            <td><input type="number" class="qty-input" min="1" value="${i.qty}" onchange="updateQty('${i.id}', this.value)" /></td>
+            <td><input type="number" class="price-input" min="0" step="0.01" value="${i.price}" onchange="updatePrice('${i.id}', this.value)" /></td>
+            <td><strong>${fmt(subtotal)}</strong></td>
+            <td><button type="button" class="del-btn" onclick="removeItem('${i.id}')">Remove</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No matching items.</td></tr>`;
+
+      const totalPlan = items.reduce((sum, i) => sum + i.qty * i.price, 0);
+      const totalOwned = items.filter(i => i.owned).reduce((sum, i) => sum + i.qty * i.price, 0);
+      const ownedCount = items.filter(i => i.owned).length;
+
+      document.getElementById("totalPlan").textContent = fmt(totalPlan);
+      document.getElementById("totalOwned").textContent = fmt(totalOwned);
+      document.getElementById("totalRemaining").textContent = fmt(Math.max(0, totalPlan - totalOwned));
+      document.getElementById("ownedCount").textContent = `${ownedCount} / ${items.length}`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
