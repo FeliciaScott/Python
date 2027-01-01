@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestLedger Journal — Infant Care, Natural Table &amp; Gear Hub</title>
+  <meta name="description" content="Editorial infant care hub uniting local-storage trackers, The Natural Table baby recipes, serving and weaning guides, nursery setup, health, milestones, and curated products." />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #26231f;
+      --muted: #6e675e;
+      --accent: #3f5d47;       /* muted botanical green */
+      --accent-soft: #eef3ef;
+      --border: #e5dfd5;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 72px;
+    }
+
+    /* Shared Top Navigation */
+    .top-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Masthead */
+    .hero {
+      padding: 64px 0 44px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.3rem, 4.8vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.12;
+      margin: 0 0 18px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 26px;
+      max-width: 580px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .hero-panel h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin: 0 0 12px;
+    }
+    .quick-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .quick-list a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.9rem;
+      background: var(--bg);
+    }
+    .quick-list a:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Filter & Search Directory Bar */
+    .directory-bar {
+      margin: 36px 0 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .pill.active, .pill:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .search-box {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      min-width: 240px;
+      font-size: 0.9rem;
+    }
+
+    /* Cluster Sections */
+    .cluster { margin-bottom: 48px; }
+    .cluster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .cluster-head h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.7rem;
+      font-weight: 400;
+      margin: 0;
+    }
+    .cluster-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .page-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .page-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .page-route {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .page-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+    .page-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      flex: 1;
+    }
+    .page-go {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Sitemap Footer Strip */
+    .sitemap-footer {
+      margin-top: 56px;
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 24px;
+      font-size: 0.88rem;
+    }
+    .sitemap-footer h4 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    .sitemap-footer ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .sitemap-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .sitemap-footer a:hover { color: var(--accent); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TOP NAVIGATION -->
+  <nav class="top-nav">
+    <a href="https://sites.google.com/view/babyledger" class="brand" target="_blank" rel="noopener noreferrer">NestLedger Journal</a>
+    <div class="nav-links">
+      <a href="https://sites.google.com/view/babyledger" class="active" target="_blank" rel="noopener noreferrer">Home</a>
+      <a href="https://sites.google.com/view/babyledger/natural-recipes" target="_blank" rel="noopener noreferrer">Natural Table</a>
+      <a href="https://sites.google.com/view/babyledger/safe-food" target="_blank" rel="noopener noreferrer">Safe Food</a>
+      <a href="https://sites.google.com/view/babyledger/natural-baby-pantry" target="_blank" rel="noopener noreferrer">Pantry</a>
+      <a href="https://sites.google.com/view/babyledger/milk-transition-guide" target="_blank" rel="noopener noreferrer">Milk Transition</a>
+      <a href="https://sites.google.com/view/babyledger/allergic-tracker" target="_blank" rel="noopener noreferrer">Allergens</a>
+      <a href="https://sites.google.com/view/babyledger/products-1" target="_blank" rel="noopener noreferrer">Products</a>
+      <a href="https://sites.google.com/view/babyledger/blog" target="_blank" rel="noopener noreferrer">Blog</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- 2. HERO SECTION -->
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Editorial Hub · Local-Storage First</div>
+        <h1>Every infant care log, recipe, guide, and shop shelf in one calm place.</h1>
+        <p>Built around clean typography, zero-clutter navigation, and portable browser storage—so you can move from first purees and allergen logs to nursery setup and milestones without losing your place.</p>
+        <div class="hero-actions">
+          <a href="https://sites.google.com/view/babyledger/natural-recipes" class="btn-primary" target="_blank" rel="noopener noreferrer">Open The Natural Table</a>
+          <a href="https://sites.google.com/view/babyledger/safe-food" class="btn-secondary" target="_blank" rel="noopener noreferrer">Safe Food Guide</a>
+          <a href="https://sites.google.com/view/babyledger/products-1" class="btn-secondary" target="_blank" rel="noopener noreferrer">Browse Products</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <h2>Jump Straight In</h2>
+        <ul class="quick-list">
+          <li><a href="https://sites.google.com/view/babyledger/allergic-tracker" target="_blank" rel="noopener noreferrer"><span>Solid Foods &amp; Allergen Tracker</span><span>→</span></a></li>
+          <li><a href="https://sites.google.com/view/babyledger/natural-baby-pantry" target="_blank" rel="noopener noreferrer"><span>Non-Toxic Pantry Checklist</span><span>→</span></a></li>
+          <li><a href="https://sites.google.com/view/babyledger/milk-transition-guide" target="_blank" rel="noopener noreferrer"><span>6–12m Weaning Schedule</span><span>→</span></a></li>
+          <li><a href="https://sites.google.com/view/babyledger/milestones" target="_blank" rel="noopener noreferrer"><span>Developmental Milestones</span><span>→</span></a></li>
+        </ul>
+      </aside>
+    </header>
+
+    <!-- 3. FILTER & SEARCH BAR -->
+    <div class="directory-bar">
+      <div class="pills" role="tablist" aria-label="Filter pages by cluster">
+        <button class="pill active" onclick="filterHub('All', this)">All Pages (11)</button>
+        <button class="pill" onclick="filterHub('Feeding', this)">Feeding &amp; Kitchen</button>
+        <button class="pill" onclick="filterHub('Planning', this)">Planning &amp; Care</button>
+        <button class="pill" onclick="filterHub('Shop', this)">Products &amp; Journal</button>
+      </div>
+      <input type="search" id="hubSearch" class="search-box" placeholder="Filter pages by topic..." oninput="renderHub()" />
+    </div>
+
+    <!-- 4. DYNAMIC PAGE CARDS (Filled by JS below) -->
+    <main id="hubSections"></main>
+
+    <!-- 5. SITEMAP FOOTER (Deduplicated — each page appears once) -->
+    <footer class="sitemap-footer">
+      <div>
+        <h4>Feeding &amp; SEO Guides</h4>
+        <ul>
+          <li><a href="https://sites.google.com/view/babyledger/natural-recipes" target="_blank" rel="noopener noreferrer">The Natural Table</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/safe-food" target="_blank" rel="noopener noreferrer">Safe Food Guide</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/natural-baby-pantry" target="_blank" rel="noopener noreferrer">Natural Baby Pantry</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/milk-transition-guide" target="_blank" rel="noopener noreferrer">Milk Transition Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Planning &amp; Care</h4>
+        <ul>
+          <li><a href="https://sites.google.com/view/babyledger/allergic-tracker" target="_blank" rel="noopener noreferrer">Allergen Tracker</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/birth-prep" target="_blank" rel="noopener noreferrer">Birth Prep</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/nursery-setup" target="_blank" rel="noopener noreferrer">Nursery Setup</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/health" target="_blank" rel="noopener noreferrer">Health &amp; Wellness</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/milestones" target="_blank" rel="noopener noreferrer">Milestones</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Products &amp; Journal</h4>
+        <ul>
+          <li><a href="https://sites.google.com/view/babyledger/products-1" target="_blank" rel="noopener noreferrer">Shop &amp; Products Hub</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/inventory_1" target="_blank" rel="noopener noreferrer">Baby Inventory</a></li>
+          <li><a href="https://sites.google.com/view/babyledger/blog" target="_blank" rel="noopener noreferrer">Journal &amp; Blog</a></li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 6. JAVASCRIPT: How to add a new page later
+       Copy one { label, url, title, desc } line inside the right cluster array below.
+       Always include the comma at the end of the line BEFORE it! -->
+  <script>
+    const clusters = [
+      {
+        name: "Feeding",
+        heading: "Feeding & Kitchen",
+        subtitle: "Zero-added-sugar recipes, prep tools, and high-intent search guides",
+        items: [
+          {
+            label: "Recipes",
+            url: "https://sites.google.com/view/babyledger/natural-recipes",
+            title: "The Natural Table",
+            desc: "Filterable baby recipes with modals, SVG fallbacks, and custom local photo ingestion."
+          },
+          {
+            label: "Safety Guide",
+            url: "https://sites.google.com/view/babyledger/safe-food",
+            title: "Safe Food Guide",
+            desc: "Age-by-age cuts (6m, 9m, 12m+), squish-test rules, and gagging vs. choking reference."
+          },
+          {
+            label: "Checklist",
+            url: "https://sites.google.com/view/babyledger/natural-baby-pantry",
+            title: "Natural Baby Pantry",
+            desc: "Interactive gear checklist with localStorage progress and material comparison."
+          },
+          {
+            label: "Weaning",
+            url: "https://sites.google.com/view/babyledger/milk-transition-guide",
+            title: "Milk Transition Guide",
+            desc: "Month-by-month weaning rhythms balancing milk feeds, solid meals, and cups."
+          }
+        ]
+      },
+      {
+        name: "Planning",
+        heading: "Planning & Care",
+        subtitle: "Portable trackers, arrival readiness, health, and growth milestones",
+        items: [
+          {
+            label: "Tracker",
+            url: "https://sites.google.com/view/babyledger/allergic-tracker",
+            title: "Allergen Tracker",
+            desc: "Track solid food exposures and reactions with portable local storage."
+          },
+          {
+            label: "Pre-Arrival",
+            url: "https://sites.google.com/view/babyledger/birth-prep",
+            title: "Birth Prep",
+            desc: "Pre-arrival readiness steps, room checks, and calm starter lists."
+          },
+          {
+            label: "Space",
+            url: "https://sites.google.com/view/babyledger/nursery-setup",
+            title: "Nursery Setup",
+            desc: "Minimalist layout, sleep space, and station planning for the first year."
+          },
+          {
+            label: "Wellness",
+            url: "https://sites.google.com/view/babyledger/health",
+            title: "Health & Wellness",
+            desc: "Essential health references, temperature logs, and everyday infant care."
+          },
+          {
+            label: "Growth",
+            url: "https://sites.google.com/view/babyledger/milestones",
+            title: "Milestones",
+            desc: "Track feeding, motor, and developmental progress across the first year."
+          }
+          // FUTURE: Add your Finance page here in 2 days:
+          // ,{ label: "Budget", url: "https://sites.google.com/view/babyledger/finance", title: "Leave & Childcare", desc: "Budgeting notes for parental leave, care options, and recurring costs." }
+        ]
+      },
+      {
+        name: "Shop",
+        heading: "Products & Journal",
+        subtitle: "Curated durable essentials, inventory tracking, and editorial essays",
+        items: [
+          {
+            label: "Shop Hub",
+            url: "https://sites.google.com/view/babyledger/products-1",
+            title: "Shop & Products Hub",
+            desc: "Curated non-toxic, reusable infant and toddler essentials."
+          },
+          {
+            label: "Inventory",
+            url: "https://sites.google.com/view/babyledger/inventory_1",
+            title: "Baby Inventory",
+            desc: "Organize what you own, what you need, and what is ready for rotation."
+          },
+          {
+            label: "Articles",
+            url: "https://sites.google.com/view/babyledger/blog",
+            title: "Journal & Blog",
+            desc: "In-depth guides, seasonal notes, and practical low-clutter tips."
+          }
+        ]
+      }
+    ];
+
+    let activeCluster = "All";
+
+    function filterHub(name, btn) {
+      activeCluster = name;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderHub();
+    }
+
+    function renderHub() {
+      const q = document.getElementById("hubSearch").value.trim().toLowerCase();
+      const filteredClusters = clusters
+        .filter(c => activeCluster === "All" || c.name === activeCluster)
+        .map(c => ({
+          ...c,
+          items: c.items.filter(i =>
+            !q ||
+            i.title.toLowerCase().includes(q) ||
+            i.desc.toLowerCase().includes(q) ||
+            i.label.toLowerCase().includes(q)
+          )
+        }))
+        .filter(c => c.items.length > 0);
+
+      const container = document.getElementById("hubSections");
+      if (!filteredClusters.length) {
+        container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:32px 0;">No matching pages found.</p>`;
+        return;
+      }
+
+      container.innerHTML = filteredClusters.map(c => `
+        <section class="cluster">
+          <div class="cluster-head">
+            <h2>${c.heading}</h2>
+            <span>${c.subtitle}</span>
+          </div>
+          <div class="card-grid">
+            ${c.items.map(i => `
+              <a class="page-card" href="${i.url}" target="_blank" rel="noopener noreferrer">
+                <div class="page-route">${i.label}</div>
+                <h3>${i.title}</h3>
+                <p>${i.desc}</p>
+                <span class="page-go">Open page →</span>
+              </a>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    renderHub();
+  </script>
+</body>
+</html>
